@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+  <!-- ═══════════════════════════════════════════════
+       ESLA / EEDS — Application Mobile Offline
+       Version : 3.0  |  Déploiement : 2026-03-09
+       CODASC Garoua · Programme PAAD 2021-2024
+       Financé par Misereor
+       Développé pour le suivi agro-écologique
+       des EAF bénéficiaires (Zone Garoua, Cameroun)
+  ═══════════════════════════════════════════════ -->
+  <meta name="application-name" content="ESLA/EEDS CODASC">
+  <meta name="version" content="3.0">
+  <meta name="theme-color" content="#2d5a20">
+  <link rel="manifest" href="data:application/json,{%22name%22:%22ESLA/EEDS%22,%22short_name%22:%22ESLA%22,%22display%22:%22standalone%22,%22background_color%22:%22%23f5f0e8%22,%22theme_color%22:%22%232d5a20%22}">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a3a2a">
+<title>ESLA/EEDS – Comptes d'Exploitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --earth:#2d4a1e; --earth-l:#3d6b2a; --earth-m:#4e8c38;
+  --gold:#c9a227; --gold-l:#e8be45;
+  --cream:#f5f0e8; --cream-d:#ede5d4;
+  --terra:#b85c38; --sky:#3a7fa0;
+  --text:#1c2b18; --text-s:#4a5e42;
+  --white:#fff; --shadow:rgba(45,74,30,.15);
+  --card:#fff; --border:#d0ddc8;
+  --red:#c62828; --green:#2e7d32; --orange:#e65100;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── TOP BAR ── */
+#topbar{
+  position:sticky;top:0;z-index:200;
+  background:linear-gradient(135deg,var(--earth) 0%,var(--earth-l) 100%);
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 10px var(--shadow);
+}
+.tb-logo{display:flex;align-items:center;gap:9px}
+.tb-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold-l));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.tb-title{font-family:'Fraunces',serif;color:var(--cream);font-size:17px;font-weight:700;line-height:1.1}
+.tb-sub{font-size:10px;color:rgba(245,240,232,.55);font-family:'DM Sans',sans-serif;font-weight:400}
+.save-btn{background:var(--gold);color:#fff;border:none;padding:7px 13px;border-radius:18px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s}
+.save-btn:active{transform:scale(.96)}
+
+/* ── NAV PILLS ── */
+#nav{
+  background:var(--earth);display:flex;overflow-x:auto;scrollbar-width:none;
+  padding:4px 10px 0;border-bottom:2px solid rgba(255,255,255,.07);
+  position:sticky;top:56px;z-index:190;
+}
+#nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex-shrink:0;padding:9px 13px;color:rgba(245,240,232,.5);font-size:11.5px;font-weight:500;
+  cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;
+  margin-bottom:-2px;transition:.2s;white-space:nowrap;
+}
+.nav-btn.active{color:var(--gold-l);border-bottom-color:var(--gold-l)}
+
+/* ── SECTIONS ── */
+.sec{display:none;padding:14px;animation:fadeIn .25s ease}
+.sec.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px var(--shadow);margin-bottom:14px;overflow:hidden}
+.card-head{padding:12px 14px;background:linear-gradient(135deg,var(--earth-l),var(--earth));color:var(--cream);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-family:'Fraunces',serif;font-size:16px;display:flex;align-items:center;gap:7px}
+.card-body{padding:12px 14px}
+.card-foot{padding:10px 14px;background:#f8fdf6;border-top:1px solid #e4ede0;display:flex;align-items:center;justify-content:space-between}
+
+/* ── EAF SELECT BAR ── */
+.eaf-bar{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 1px 6px var(--shadow);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eaf-bar label{font-size:12px;font-weight:600;color:var(--text-s);white-space:nowrap}
+.eaf-bar select{flex:1;min-width:160px;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;background:var(--white);font-family:'DM Sans',sans-serif}
+
+/* ── YEAR TABS ── */
+.yr-tabs{display:flex;gap:6px;margin-bottom:12px}
+.yr-tab{padding:5px 12px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text-s);transition:.2s}
+.yr-tab.active{background:var(--earth);color:var(--cream);border-color:var(--earth)}
+
+/* ── SPECULATION TABS ── */
+.spec-scroll{overflow-x:auto;scrollbar-width:none;margin-bottom:14px}
+.spec-scroll::-webkit-scrollbar{display:none}
+.spec-tabs{display:flex;gap:7px;min-width:max-content;padding:2px 0}
+.spec-tab{
+  flex-shrink:0;padding:7px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text-s);
+  transition:.2s;display:flex;align-items:center;gap:5px;
+}
+.spec-tab.active{background:var(--earth-m);color:var(--cream);border-color:var(--earth-m)}
+.spec-tab .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5}
+
+/* ── COMPTE D'EXPLOITATION TABLE ── */
+.ce-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.ce-table{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
+.ce-table thead tr:first-child th{background:var(--earth);color:var(--cream);padding:8px 7px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.ce-table thead tr:last-child th{background:rgba(78,140,56,.12);padding:5px 7px;font-size:10px;color:var(--text-s);font-weight:600;border-bottom:2px solid var(--earth-m)}
+.ce-table tbody tr:hover{background:#f0f7ee}
+.ce-table td{padding:6px 7px;border-bottom:1px solid #eef3eb;vertical-align:middle}
+.ce-table .op-cat{background:rgba(45,74,30,.06);font-weight:700;font-size:11px;color:var(--earth);padding:7px 8px;border-left:3px solid var(--earth-m)}
+.ce-table .op-name{color:var(--text);font-size:11.5px}
+.ce-table .op-unit{color:var(--text-s);font-size:10px;font-style:italic}
+.ce-table input[type="number"]{width:100%;padding:4px 5px;border:1px solid #ddd;border-radius:5px;font-size:11.5px;text-align:right;font-family:'DM Sans',sans-serif;min-width:60px;background:#fffef8}
+.ce-table input[type="number"]:focus{outline:none;border-color:var(--earth-m);background:#fff}
+.ce-table .computed{color:var(--earth-m);font-weight:700;font-size:12px;text-align:right}
+.ce-table .pct-cell{color:var(--text-s);font-size:10.5px;text-align:right}
+.ce-table .subtotal-row td{background:rgba(78,140,56,.1);font-weight:700;border-top:1.5px solid var(--earth-m)}
+.ce-table .total-row td{background:linear-gradient(90deg,rgba(45,74,30,.12),rgba(78,140,56,.08));font-weight:700;font-size:13px;border-top:2.5px solid var(--earth)}
+.ce-table .total-row .computed{color:var(--earth);font-size:14px}
+.ce-table .resume-row td{background:#fffde7;font-weight:600;font-size:11px;color:#5d4037}
+.ce-table .resume-total td{background:#fff8e1;font-weight:700;font-size:12.5px;color:#e65100;border-top:2px solid var(--gold)}
+
+/* Élevage table */
+.elev-table{width:100%;border-collapse:collapse;font-size:12px}
+.elev-table th{background:var(--earth);color:var(--cream);padding:7px 8px;font-size:10.5px;font-weight:600;text-transform:uppercase}
+.elev-table td{padding:6px 8px;border-bottom:1px solid #eef3eb;vertical-align:middle}
+.elev-table .param-name{font-weight:600;color:var(--earth);font-size:11.5px}
+.elev-table .param-unit{font-size:10px;color:var(--text-s);font-style:italic}
+.elev-table input[type="number"]{width:100%;padding:4px 6px;border:1px solid #ddd;border-radius:5px;font-size:11.5px;text-align:right;background:#fffef8;font-family:'DM Sans',sans-serif}
+.elev-table input:focus{outline:none;border-color:var(--earth-m)}
+.elev-table .computed{color:var(--earth-m);font-weight:700;text-align:right}
+.elev-table .pct{color:var(--text-s);font-size:10.5px;text-align:right}
+.elev-table .total-row td{background:linear-gradient(90deg,rgba(45,74,30,.1),rgba(78,140,56,.06));font-weight:700;border-top:2px solid var(--earth)}
+
+/* ── KPI BAND ── */
+.kpi-band{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
+.kpi-box{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 1px 7px var(--shadow);border-left:4px solid var(--earth-m)}
+.kpi-box.warn{border-left-color:var(--terra)}
+.kpi-box.info{border-left-color:var(--sky)}
+.kpi-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--earth)}
+.kpi-box.warn .kpi-val{color:var(--terra)}
+.kpi-box.info .kpi-val{color:var(--sky)}
+.kpi-lbl{font-size:10.5px;color:var(--text-s);margin-top:2px}
+
+/* ── RESUME TABLE ── */
+.resume-card{background:var(--card);border-radius:12px;padding:13px;box-shadow:0 2px 9px var(--shadow);margin-bottom:13px}
+.resume-card h4{font-family:'Fraunces',serif;font-size:14px;color:var(--earth);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.res-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.res-table th{background:var(--earth-m);color:#fff;padding:6px 8px;font-size:10px;text-align:left}
+.res-table td{padding:6px 8px;border-bottom:1px solid #eee}
+.res-table .tot{background:#e8f5e9;font-weight:700;border-top:2px solid var(--earth-m)}
+.res-table .sub{font-style:italic;color:var(--text-s)}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.badge-g{background:#e8f5e9;color:var(--green)}
+.badge-r{background:#ffebee;color:var(--red)}
+.badge-o{background:#fff3e0;color:var(--orange)}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn-p{background:linear-gradient(135deg,var(--earth-m),var(--earth));color:var(--cream);box-shadow:0 2px 9px var(--shadow)}
+.btn-s{background:var(--cream-d);color:var(--text);border:1.5px solid var(--border)}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:#fff}
+.btn-sm{padding:5px 11px;font-size:11px}
+
+/* ── FORM ELEMENTS ── */
+.fgrp{margin-bottom:13px}
+.fgrp label{display:block;font-size:11px;font-weight:600;color:var(--text-s);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.fgrp input,.fgrp select,.fgrp textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);transition:.2s}
+.fgrp input:focus,.fgrp select:focus,.fgrp textarea:focus{outline:none;border-color:var(--earth-m);box-shadow:0 0 0 3px rgba(78,140,56,.13)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hint{font-size:11px;color:var(--text-s);margin-top:3px}
+.req{color:var(--terra);margin-left:2px}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{font-size:10.5px;font-weight:700;color:var(--text-s);text-transform:uppercase;letter-spacing:.8px;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--earth);color:var(--cream);padding:10px 18px;border-radius:20px;font-size:13px;box-shadow:0 4px 18px var(--shadow);z-index:9999;transition:transform .3s;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── OFFLINE ── */
+#offBar{background:#e65100;color:#fff;text-align:center;font-size:11.5px;padding:5px;display:none}
+#offBar.show{display:block}
+
+/* ── DASHBOARD ── */
+.dash-hero{background:linear-gradient(160deg,var(--earth) 0%,var(--earth-l) 100%);padding:18px 14px 22px;color:var(--cream);margin:-14px -14px 14px}
+.dash-name{font-family:'Fraunces',serif;font-size:21px;font-weight:700;margin-bottom:3px}
+.dash-sub{font-size:11.5px;color:rgba(245,240,232,.6)}
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.dstat{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:10px 8px;text-align:center}
+.dstat .v{font-family:'Fraunces',serif;font-size:22px;color:var(--gold-l);font-weight:700}
+.dstat .l{font-size:10px;color:rgba(245,240,232,.58);margin-top:1px}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.qa-card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 1px 7px var(--shadow);cursor:pointer;transition:.2s;border:1.5px solid transparent}
+.qa-card:active{transform:scale(.97)}
+.qa-card:hover{border-color:var(--earth-m)}
+.qa-icon{font-size:24px;margin-bottom:6px}
+.qa-title{font-size:13px;font-weight:600;color:var(--text)}
+.qa-sub{font-size:11px;color:var(--text-s);margin-top:2px}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#1a3a2a,#2d5c1e,#1a4030);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+.sp-icon{width:82px;height:82px;border-radius:22px;background:linear-gradient(135deg,var(--gold),var(--gold-l));display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 6px 28px rgba(201,162,39,.4);margin-bottom:20px;animation:pulse 1.8s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+#splash h1{font-family:'Fraunces',serif;color:var(--gold-l);font-size:26px;font-weight:700}
+#splash p{color:rgba(255,255,255,.55);font-size:12px;margin-top:5px}
+.sp-badge{margin-top:28px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.17);padding:7px 15px;border-radius:18px;color:rgba(255,255,255,.75);font-size:11.5px;display:flex;align-items:center;gap:6px}
+.sp-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#4caf50}
+/* ── GESTION INPUTS ── */
+.ge-input{width:100%;padding:4px 5px;border:1px solid #ddd;border-radius:5px;font-size:11.5px;text-align:right;font-family:'DM Sans',sans-serif;background:#fffef8}
+.ge-input:focus{outline:none;border-color:var(--earth-m)}
+.op-cat-row td{background:linear-gradient(90deg,rgba(45,74,30,.12),rgba(78,140,56,.05)) !important;font-weight:700;font-size:10.5px;color:var(--earth);text-transform:uppercase;letter-spacing:.5px;padding:6px 8px !important;border-left:3px solid var(--earth-m)}
+/* ── INFO BLOCK TITLE ── */
+.info-block-title{
+  font-size:11px;font-weight:700;color:var(--earth);text-transform:uppercase;
+  letter-spacing:.7px;margin:14px 0 8px;padding:5px 10px;
+  background:linear-gradient(90deg,rgba(78,140,56,.12),transparent);
+  border-left:3px solid var(--earth-m);border-radius:0 6px 6px 0;
+}
+/* ══════════════════════════════════════
+   CAPITALISATION
+══════════════════════════════════════ */
+
+/* Filter bar */
+.cap-topbar{
+  background:var(--card);border-radius:14px;padding:14px;margin-bottom:13px;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.cap-topbar-title{font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--earth);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cap-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cap-fgroup{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+.cap-fgroup label{font-size:10px;font-weight:700;color:var(--text-s);text-transform:uppercase;letter-spacing:.5px}
+.cap-seg{display:flex;border-radius:8px;overflow:hidden;border:1.5px solid var(--border)}
+.cap-seg-btn{
+  flex:1;padding:6px 8px;font-size:11px;font-weight:600;cursor:pointer;
+  border:none;background:var(--white);color:var(--text-s);transition:.18s;
+  font-family:'DM Sans',sans-serif;border-right:1px solid var(--border);
+}
+.cap-seg-btn:last-child{border-right:none}
+.cap-seg-btn.active{background:var(--earth);color:var(--cream)}
+
+/* KPI band */
+.cap-kpi-band{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:13px}
+@media(min-width:460px){.cap-kpi-band{grid-template-columns:repeat(3,1fr)}}
+.cap-kpi{
+  background:var(--card);border-radius:12px;padding:12px 13px;
+  box-shadow:0 1px 7px var(--shadow);border-top:3px solid var(--earth-m);
+  position:relative;overflow:hidden;
+}
+.cap-kpi::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.5),transparent);pointer-events:none}
+.cap-kpi.kpi-gold{border-top-color:var(--gold)}
+.cap-kpi.kpi-blue{border-top-color:#3a7fa0}
+.cap-kpi.kpi-purple{border-top-color:#7a3cbf}
+.cap-kpi.kpi-terra{border-top-color:var(--terra)}
+.cap-kpi.kpi-teal{border-top-color:#2a8c7a}
+.cap-kpi-val{font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--earth);line-height:1.1}
+.cap-kpi.kpi-gold .cap-kpi-val{color:var(--gold)}
+.cap-kpi.kpi-blue .cap-kpi-val{color:#3a7fa0}
+.cap-kpi.kpi-purple .cap-kpi-val{color:#7a3cbf}
+.cap-kpi.kpi-terra .cap-kpi-val{color:var(--terra)}
+.cap-kpi.kpi-teal .cap-kpi-val{color:#2a8c7a}
+.cap-kpi-lbl{font-size:10.5px;color:var(--text-s);margin-top:3px;line-height:1.35;font-weight:500}
+.cap-kpi-sub{font-size:10px;color:var(--text-s);margin-top:1px;font-style:italic;opacity:.8}
+.cap-kpi-trend{font-size:10px;font-weight:700;margin-top:4px}
+.cap-kpi-trend.up{color:var(--green)}
+.cap-kpi-trend.down{color:var(--red)}
+
+/* Thematic section headers */
+.cap-sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:700;color:var(--text-s);text-transform:uppercase;
+  letter-spacing:.6px;margin:12px 0 8px;padding-bottom:5px;
+  border-bottom:1.5px solid var(--border);
+}
+
+/* Bar chart rows */
+.cap-bar-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.cap-bar-lbl{font-size:11px;color:var(--text);width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.cap-bar-track{flex:1;height:22px;background:#edf2ea;border-radius:6px;overflow:hidden;position:relative}
+.cap-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding:0 7px;transition:width .45s cubic-bezier(.4,0,.2,1);min-width:28px;justify-content:flex-end}
+.cap-bar-fill span{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.95);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cap-bar-count{font-size:10px;color:var(--text-s);width:42px;text-align:right;flex-shrink:0}
+
+/* Stacked bar */
+.cap-stack-track{flex:1;height:22px;background:#edf2ea;border-radius:6px;overflow:hidden;display:flex}
+.cap-stack-seg{height:100%;display:flex;align-items:center;justify-content:center;transition:width .4s ease}
+.cap-stack-seg span{font-size:9px;font-weight:700;color:rgba(255,255,255,.9)}
+
+/* Main synthesis table */
+.cap-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.cap-table thead th{
+  background:var(--earth);color:var(--cream);padding:7px 8px;
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.4px;white-space:nowrap;position:sticky;top:0;z-index:2
+}
+.cap-table thead .th-sub{background:rgba(45,74,30,.85);font-size:9.5px;font-weight:600;padding:4px 8px;color:rgba(245,240,232,.8)}
+.cap-table td{padding:7px 8px;border-bottom:1px solid #eef3eb;vertical-align:middle}
+.cap-table tbody tr:hover{background:#f4f9f2}
+.cap-table .td-group{font-weight:700;color:var(--earth);white-space:nowrap}
+.cap-table .td-n{text-align:center;font-weight:700;color:var(--earth)}
+.cap-table .td-num{text-align:right;font-variant-numeric:tabular-nums}
+.cap-table .td-pct{text-align:center;font-size:10.5px}
+.cap-table tfoot td{
+  background:linear-gradient(90deg,rgba(45,74,30,.14),rgba(78,140,56,.07));
+  font-weight:700;font-size:12px;border-top:2.5px solid var(--earth-m);
+  padding:8px;position:sticky;bottom:0
+}
+
+/* Progress rings */
+.ring-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:400px){.ring-grid{grid-template-columns:1fr 1fr}}
+.ring-box{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ring-wrap{position:relative;width:56px;height:56px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--earth)}
+.ring-lbl{font-size:10px;color:var(--text-s);text-align:center;line-height:1.3;font-weight:500}
+.ring-sub{font-size:9.5px;color:var(--text-s);text-align:center;opacity:.75}
+
+/* Durability badges */
+.badge-dur{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.2px}
+.badge-dur.ok{background:#e8f5e9;color:#2e7d32}
+.badge-dur.mid{background:#fff3e0;color:#e65100}
+.badge-dur.ko{background:#ffebee;color:#c62828}
+
+/* Distribution blocks */
+.dist-block{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(min-width:450px){.dist-block{grid-template-columns:repeat(4,1fr)}}
+.dist-item{background:var(--cream);border-radius:9px;padding:9px 10px;border:1px solid var(--border);text-align:center}
+.dist-val{font-family:'Fraunces',serif;font-size:19px;font-weight:700}
+.dist-lbl{font-size:9.5px;color:var(--text-s);margin-top:2px;line-height:1.3}
+
+/* Notes textarea */
+#capita textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;font-family:'DM Sans',sans-serif;resize:vertical;background:#fffef8}
+#capita textarea:focus{outline:none;border-color:var(--earth-m)}
+
+/* No data placeholder */
+.cap-empty{text-align:center;padding:24px 16px;color:var(--text-s);font-size:12.5px;font-style:italic;background:var(--cream);border-radius:9px;border:1.5px dashed var(--border)}
+</style>
+
+<div id="splash">
+  <div class="sp-icon">🌾</div>
+  <h1>ESLA / EEDS</h1>
+  <p>Comptes d'Exploitation Agricole</p>
+  <div class="sp-badge">Application hors ligne</div>
+</div>
+
+<div id="offBar">📵 Mode hors ligne – données sauvegardées localement</div>
+
+<div id="topbar">
+  <div class="tb-logo">
+    <div class="tb-icon">🌾</div>
+    <div class="tb-title">ESLA/EEDS <div class="tb-sub">CODASC · Cameroun</div></div>
+  </div>
+  <button class="save-btn" onclick="saveAll()">💾 Sauv.</button>
+</div>
+
+<div id="nav">
+  <button class="nav-btn active" data-s="dashboard">🏠 Accueil</button>
+  <button class="nav-btn" data-s="eaf">👤 EAF</button>
+  <button class="nav-btn" data-s="veg">🌿 Végétal</button>
+  <button class="nav-btn" data-s="elev">🐄 Élevage</button>
+  <button class="nav-btn" data-s="comm">🛒 Comm.</button>
+  <button class="nav-btn" data-s="autrev">💰 Autres Rev.</button>
+  <button class="nav-btn" data-s="gestion">📈 Gestion</button>
+  <button class="nav-btn" data-s="capita">🏅 Capitalisation</button>
+  <button class="nav-btn" data-s="param">⚙️ Params</button>
+</div>
+
+<div style="padding:14px" id="main-wrap">
+
+<!-- ══ DASHBOARD / INFORMATIONS GÉNÉRALES ══ -->
+<div class="sec active" id="dashboard">
+
+  <!-- Bandeau compteurs -->
+  <div class="dash-hero">
+    <div class="dash-name" id="hName">ESLA / EEDS 🌾</div>
+    <div class="dash-sub">Évaluation Économique de Durabilité · CODASC Cameroun</div>
+    <div class="dash-stats">
+      <div class="dstat"><div class="v" id="dEAF">0</div><div class="l">EAF saisies</div></div>
+      <div class="dstat"><div class="v" id="dVeg">0</div><div class="l">Cptes végétaux</div></div>
+      <div class="dstat"><div class="v" id="dElev">0</div><div class="l">Cptes élevage</div></div>
+    </div>
+  </div>
+
+  <!-- Formulaire Informations Générales -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#1a3a5c,#2a5090)">
+      <h3>📋 I. INFORMATIONS GÉNÉRALES</h3>
+    </div>
+    <div class="card-body">
+
+      <div class="info-block-title">👤 Animateur / Animatrice</div>
+      <div class="fgrp">
+        <label>Nom de l'animateur/Animatrice <span class="req">*</span></label>
+        <input type="text" id="e-agent" placeholder="Nom complet de l'animateur" autocapitalize="words">
+      </div>
+      <div class="fgrp">
+        <label>Numéro téléphone de l'animateur/Animatrice</label>
+        <input type="tel" id="e-tel-anim" placeholder="+237 6XX XXX XXX">
+      </div>
+
+      <div class="info-block-title">📍 Localisation</div>
+      <div class="fgrp">
+        <label>Région</label>
+        <select id="e-region">
+          <option value="Nord" selected>Nord</option>
+          <option value="Adamaoua">Adamaoua</option>
+          <option value="Extrême-Nord">Extrême-Nord</option>
+          <option value="Centre">Centre</option>
+          <option value="Littoral">Littoral</option>
+          <option value="Ouest">Ouest</option>
+          <option value="Sud">Sud</option>
+          <option value="Est">Est</option>
+          <option value="Nord-Ouest">Nord-Ouest</option>
+          <option value="Sud-Ouest">Sud-Ouest</option>
+        </select>
+      </div>
+      <div class="frow">
+        <div class="fgrp">
+          <label>Département</label>
+          <input type="text" id="e-dept" placeholder="Ex : Bénoué">
+        </div>
+        <div class="fgrp">
+          <label>Commune</label>
+          <input type="text" id="e-commune" placeholder="Ex : Garoua">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgrp">
+          <label>Village <span class="req">*</span></label>
+          <input type="text" id="e-vill" placeholder="Ex : OURO KESSOUM">
+        </div>
+        <div class="fgrp">
+          <label>Aire / Zone</label>
+          <input type="text" id="e-zone" placeholder="ZG CODASC...">
+        </div>
+      </div>
+
+      <div class="info-block-title">🌾 Identification de l'EAF</div>
+      <div class="fgrp">
+        <label>Date de remplissage <span class="req">*</span></label>
+        <input type="date" id="e-date">
+      </div>
+      <div class="fgrp">
+        <label>Nom de l'EAF <span class="req">*</span></label>
+        <input type="text" id="e-nom" placeholder="Ex : BIYA ANDRE" autocapitalize="words">
+      </div>
+      <div class="frow">
+        <div class="fgrp">
+          <label>Sexe de l'EAF</label>
+          <select id="e-sexe">
+            <option value="">-- Choisir --</option>
+            <option value="M">Masculin (M)</option>
+            <option value="F">Féminin (F)</option>
+          </select>
+        </div>
+        <div class="fgrp">
+          <label>Âge de l'EAF (ans)</label>
+          <input type="number" id="e-age" min="10" max="120" placeholder="Ex : 45">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgrp">
+          <label>Nombre de personnes dans l'EAF</label>
+          <input type="number" id="e-m1" min="0" placeholder="0">
+        </div>
+        <div class="fgrp">
+          <label>Nombre d'actifs agricoles dans l'EAF</label>
+          <input type="number" id="e-actifs" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgrp">
+          <label>EAF accompagnée depuis</label>
+          <input type="date" id="e-acc">
+        </div>
+        <div class="fgrp">
+          <label>Programme</label>
+          <select id="e-prog">
+            <option value="PAAD 2021-2024">PAAD 2021-2024</option>
+            <option value="PDRA 2018-2021">PDRA 2018-2021</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="info-block-title">👨‍👩‍👧‍👦 Composition du ménage par année <span style="font-weight:400;font-size:10px;color:var(--text-s)">(pour calculs ESLA)</span></div>
+      <div class="frow3">
+        <div class="fgrp"><label>An 0 (base)</label><input type="number" id="e-m0" min="0" placeholder="0"></div>
+        <div class="fgrp"><label>An 1</label><input type="number" id="e-m1b" min="0" placeholder="0"></div>
+        <div class="fgrp"><label>An 2</label><input type="number" id="e-m2" min="0" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="card-foot">
+      <button class="btn btn-s btn-sm" onclick="clearEAF()">🗑 Effacer</button>
+      <button class="btn btn-p" onclick="saveEAF()">✅ Enregistrer EAF</button>
+    </div>
+  </div>
+
+  <!-- Actions rapides -->
+  <div class="info-block-title" style="margin-bottom:9px">⚡ Accès rapide</div>
+  <div class="qa-grid">
+    <div class="qa-card" onclick="go('veg')"><div class="qa-icon">🌽</div><div class="qa-title">Compte végétal</div><div class="qa-sub">Maïs, Niébé, Arachide…</div></div>
+    <div class="qa-card" onclick="go('elev')"><div class="qa-icon">🐄</div><div class="qa-title">Compte élevage</div><div class="qa-sub">Volaille, Ovin, Bovin…</div></div>
+    <div class="qa-card" onclick="go('resume')"><div class="qa-icon">📈</div><div class="qa-title">Résumé & Bilan</div><div class="qa-sub">Totaux par an</div></div>
+    <div class="qa-card" onclick="go('param')"><div class="qa-icon">⚙️</div><div class="qa-title">Paramètres</div><div class="qa-sub">Agent & configuration</div></div>
+  </div>
+
+  <!-- EAF récentes -->
+  <div id="dash-recent"></div>
+</div>
+
+<!-- ══ EAF (liste) ══ -->
+<div class="sec" id="eaf">
+  <div class="info-block-title" style="margin-bottom:10px">📋 EAF enregistrées</div>
+  <div id="eaf-list-wrap">
+    <div style="text-align:center;padding:30px;color:var(--text-s);font-size:13px">
+      Aucune EAF enregistrée.<br>
+      <span style="font-size:12px">Remplissez le formulaire dans l'onglet <b>Accueil</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VÉGÉTAL ══ -->
+<div class="sec" id="veg">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="v-eaf" onchange="onEAFChange()"><option value="">-- Sélectionner --</option></select>
+  </div>
+  <div class="yr-tabs" id="vyr">
+    <div class="yr-tab active" data-y="0" onclick="setVyr(this)">An 0</div>
+    <div class="yr-tab" data-y="1" onclick="setVyr(this)">An 1</div>
+    <div class="yr-tab" data-y="2" onclick="setVyr(this)">An 2</div>
+    <div class="yr-tab" data-y="3" onclick="setVyr(this)">An 3</div>
+  </div>
+  <div class="spec-scroll">
+    <div class="spec-tabs" id="veg-tabs"></div>
+  </div>
+  <div id="veg-body"></div>
+  <div class="btn-row">
+    <button class="btn btn-s btn-sm" onclick="clearCE()">🗑 Effacer</button>
+    <button class="btn btn-p" onclick="saveCE()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ══ ÉLEVAGE ══ -->
+<div class="sec" id="elev">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="el-eaf" onchange="onElevEAFChange()"><option value="">-- Sélectionner --</option></select>
+  </div>
+  <div class="yr-tabs" id="eyr">
+    <div class="yr-tab active" data-y="0" onclick="setEyr(this)">An 0</div>
+    <div class="yr-tab" data-y="1" onclick="setEyr(this)">An 1</div>
+    <div class="yr-tab" data-y="2" onclick="setVyr(this)">An 2</div>
+    <div class="yr-tab" data-y="3" onclick="setEyr(this)">An 3</div>
+  </div>
+  <div class="spec-scroll">
+    <div class="spec-tabs" id="elev-tabs"></div>
+  </div>
+  <div id="elev-body"></div>
+  <div class="btn-row">
+    <button class="btn btn-s btn-sm" onclick="clearElev()">🗑 Effacer</button>
+    <button class="btn btn-p" onclick="saveElev()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ══ RÉSUMÉ ══ -->
+<div class="sec" id="resume">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="r-eaf" onchange="computeResume()"><option value="">-- Sélectionner --</option></select>
+  </div>
+  <div id="resume-body"><div style="text-align:center;padding:30px;color:var(--text-s);font-size:13px">Sélectionnez une EAF pour voir son bilan</div></div>
+</div>
+
+<!-- ══ COMMERCIALISATION ══ -->
+<div class="sec" id="comm">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="cm-eaf" onchange="onCommEAFChange()"><option value="">-- Sélectionner --</option></select>
+  </div>
+
+  <!-- Production végétale -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#2d5a20,#1e3a14)">
+      <h3>🌿 Production Végétale</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="yr-tabs" id="cm-vyr" style="margin-bottom:10px">
+        <div class="yr-tab active" data-y="0" onclick="setCmVyr(this)">An 0</div>
+        <div class="yr-tab" data-y="1" onclick="setCmVyr(this)">An 1</div>
+        <div class="yr-tab" data-y="2" onclick="setCmVyr(this)">An 2</div>
+        <div class="yr-tab" data-y="3" onclick="setCmVyr(this)">An 3</div>
+      </div>
+      <div class="ce-wrap">
+        <table class="ce-table" id="cm-veg-table">
+          <thead>
+            <tr>
+              <th style="min-width:110px">Spéculation</th>
+              <th style="width:65px">Qté produite</th>
+              <th style="width:65px">Qté consommée</th>
+              <th style="width:65px">Qté vendue</th>
+              <th style="width:72px">Coût unitaire (FCFA)</th>
+              <th style="width:75px">Montant consommé</th>
+              <th style="width:75px">Montant vendu</th>
+              <th style="width:75px">Montant produit</th>
+            </tr>
+          </thead>
+          <tbody id="cm-veg-body"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td><b>TOTAL</b></td>
+              <td></td><td></td><td></td><td></td>
+              <td class="computed" id="cm-veg-tot-conso">0</td>
+              <td class="computed" id="cm-veg-tot-vendu">0</td>
+              <td class="computed" id="cm-veg-tot-prod">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Production animale -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#4a3820,#6b5230)">
+      <h3>🐄 Production Animale</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="yr-tabs" id="cm-eyr" style="margin-bottom:10px">
+        <div class="yr-tab active" data-y="0" onclick="setCmEyr(this)">An 0</div>
+        <div class="yr-tab" data-y="1" onclick="setCmEyr(this)">An 1</div>
+        <div class="yr-tab" data-y="2" onclick="setCmEyr(this)">An 2</div>
+        <div class="yr-tab" data-y="3" onclick="setCmEyr(this)">An 3</div>
+      </div>
+      <div class="ce-wrap">
+        <table class="ce-table" id="cm-elev-table">
+          <thead>
+            <tr>
+              <th style="min-width:110px">Élevage</th>
+              <th style="width:65px">Qté produite (têtes)</th>
+              <th style="width:65px">Qté consommée</th>
+              <th style="width:65px">Qté vendue</th>
+              <th style="width:72px">Coût unitaire (FCFA)</th>
+              <th style="width:75px">Montant consommé</th>
+              <th style="width:75px">Montant vendu</th>
+              <th style="width:75px">Montant produit</th>
+            </tr>
+          </thead>
+          <tbody id="cm-elev-body"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td><b>TOTAL</b></td>
+              <td></td><td></td><td></td><td></td>
+              <td class="computed" id="cm-elev-tot-conso">0</td>
+              <td class="computed" id="cm-elev-tot-vendu">0</td>
+              <td class="computed" id="cm-elev-tot-prod">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résultat production végétale (Coût prod vs Revenu) -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#1a4030,#2a6040)">
+      <h3>📊 Résultat de Production Végétale</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:110px">Spéculation</th>
+              <th colspan="4" style="text-align:center;background:#1a3a5c">An 0 (base)</th>
+              <th colspan="4" style="text-align:center;background:#1e4a6e">An 1</th>
+              <th colspan="4" style="text-align:center;background:#226082">An 2</th>
+              <th colspan="4" style="text-align:center;background:#267090">An 3</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th style="width:60px">Coût prod.</th><th style="width:60px">Revenu total</th><th style="width:60px">Profit net</th><th style="width:60px">Reste</th>
+              <th style="width:60px">Coût prod.</th><th style="width:60px">Revenu total</th><th style="width:60px">Profit net</th><th style="width:60px">Reste</th>
+              <th style="width:60px">Coût prod.</th><th style="width:60px">Revenu total</th><th style="width:60px">Profit net</th><th style="width:60px">Reste</th>
+              <th style="width:60px">Coût prod.</th><th style="width:60px">Revenu total</th><th style="width:60px">Profit net</th><th style="width:60px">Reste</th>
+            </tr>
+          </thead>
+          <tbody id="cm-res-veg-body"></tbody>
+          <tfoot><tr class="total-row" id="cm-res-veg-tot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résultat production animale -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#5c3000,#8b4a00)">
+      <h3>📊 Résultat de Production Animale</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:100px">Élevage</th>
+              <th colspan="4" style="text-align:center;background:#1a3a5c">An 0</th>
+              <th colspan="4" style="text-align:center;background:#1e4a6e">An 1</th>
+              <th colspan="4" style="text-align:center;background:#226082">An 2</th>
+              <th colspan="4" style="text-align:center;background:#267090">An 3</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th style="width:58px">Coût prod.</th><th style="width:58px">Revenu total</th><th style="width:58px">Profit net</th><th style="width:58px">Reste</th>
+              <th style="width:58px">Coût prod.</th><th style="width:58px">Revenu total</th><th style="width:58px">Profit net</th><th style="width:58px">Reste</th>
+              <th style="width:58px">Coût prod.</th><th style="width:58px">Revenu total</th><th style="width:58px">Profit net</th><th style="width:58px">Reste</th>
+              <th style="width:58px">Coût prod.</th><th style="width:58px">Revenu total</th><th style="width:58px">Profit net</th><th style="width:58px">Reste</th>
+            </tr>
+          </thead>
+          <tbody id="cm-res-elev-body"></tbody>
+          <tfoot><tr class="total-row" id="cm-res-elev-tot"></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-s btn-sm" onclick="clearComm()">🗑 Effacer</button>
+    <button class="btn btn-p" onclick="saveComm()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ══ AUTRES REVENUS ══ -->
+<div class="sec" id="autrev">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="ar-eaf" onchange="onARChange()"><option value="">-- Sélectionner --</option></select>
+  </div>
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#3a1a5c,#5a2a8c)">
+      <h3>💰 Autres Revenus (hors production)</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Source de revenu</th>
+              <th colspan="2" style="text-align:center;background:#1a3a5c">An 0 (base)</th>
+              <th colspan="2" style="text-align:center;background:#1e4a6e">An 1</th>
+              <th colspan="2" style="text-align:center;background:#226082">An 2</th>
+              <th colspan="2" style="text-align:center;background:#267090">An 3</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th style="width:75px">Montant (FCFA)</th><th style="width:70px">Période</th>
+              <th style="width:75px">Montant (FCFA)</th><th style="width:70px">Période</th>
+              <th style="width:75px">Montant (FCFA)</th><th style="width:70px">Période</th>
+              <th style="width:75px">Montant (FCFA)</th><th style="width:70px">Période</th>
+            </tr>
+          </thead>
+          <tbody id="ar-body"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td><b>TOTAL</b></td>
+              <td class="computed" id="ar-tot-0">0</td><td></td>
+              <td class="computed" id="ar-tot-1">0</td><td></td>
+              <td class="computed" id="ar-tot-2">0</td><td></td>
+              <td class="computed" id="ar-tot-3">0</td><td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-s btn-sm" onclick="addARRow()">➕ Ajouter une ligne</button>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-s btn-sm" onclick="clearAR()">🗑 Effacer</button>
+    <button class="btn btn-p" onclick="saveAR()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ══ GESTION ══ -->
+<div class="sec" id="gestion">
+  <div class="eaf-bar">
+    <label>EAF :</label>
+    <select id="ge-eaf" onchange="onGestionChange()"><option value="">-- Sélectionner --</option></select>
+  </div>
+
+  <!-- Section Profit -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#1a3a5c,#2a5a8c)">
+      <h3>💹 Bilan de Production</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Désignation</th>
+              <th style="width:85px">An 0 (base)</th>
+              <th style="width:85px">An 1</th>
+              <th style="width:85px">An 2</th>
+              <th style="width:85px">An 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="op-cat-row"><td class="op-cat" colspan="5">PROFIT</td></tr>
+            <tr>
+              <td class="op-name">Bénéfice net productions végétales</td>
+              <td class="computed" id="ge-bnv0">0</td><td class="computed" id="ge-bnv1">0</td>
+              <td class="computed" id="ge-bnv2">0</td><td class="computed" id="ge-bnv3">0</td>
+            </tr>
+            <tr>
+              <td class="op-name">Bénéfice net productions animales</td>
+              <td class="computed" id="ge-bna0">0</td><td class="computed" id="ge-bna1">0</td>
+              <td class="computed" id="ge-bna2">0</td><td class="computed" id="ge-bna3">0</td>
+            </tr>
+            <tr class="subtotal-row">
+              <td><b>Total 1 – Bénéfices net végétal + animal</b></td>
+              <td class="computed" id="ge-t1-0">0</td><td class="computed" id="ge-t1-1">0</td>
+              <td class="computed" id="ge-t1-2">0</td><td class="computed" id="ge-t1-3">0</td>
+            </tr>
+            <tr class="op-cat-row"><td class="op-cat" colspan="5">GAINS ORGANISATIONS PAYSANNES</td></tr>
+            <tr>
+              <td class="op-name">Gain : être membre de coopérative</td>
+              <td><input type="number" class="ge-input" id="ge-cop-g0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-g1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-g2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-g3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Gain : être membre de BCW</td>
+              <td><input type="number" class="ge-input" id="ge-bcw-g0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-g1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-g2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-g3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Gain : être membre de SILC</td>
+              <td><input type="number" class="ge-input" id="ge-silc-g0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-g1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-g2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-g3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr class="subtotal-row">
+              <td><b>Total 2 – Gains net Organisations Paysannes</b></td>
+              <td class="computed" id="ge-t2-0">0</td><td class="computed" id="ge-t2-1">0</td>
+              <td class="computed" id="ge-t2-2">0</td><td class="computed" id="ge-t2-3">0</td>
+            </tr>
+            <tr class="op-cat-row"><td class="op-cat" colspan="5">PAIEMENTS ORGANISATIONS PAYSANNES</td></tr>
+            <tr>
+              <td class="op-name">Paiement : membre de coopérative</td>
+              <td><input type="number" class="ge-input" id="ge-cop-p0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-p1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-p2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-cop-p3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Paiement : membre de BCW</td>
+              <td><input type="number" class="ge-input" id="ge-bcw-p0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-p1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-p2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-bcw-p3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Paiement : membre de SILC</td>
+              <td><input type="number" class="ge-input" id="ge-silc-p0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-p1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-p2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-silc-p3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr class="subtotal-row">
+              <td><b>Total 3 – Paiements net Organisations Paysannes</b></td>
+              <td class="computed" id="ge-t3-0">0</td><td class="computed" id="ge-t3-1">0</td>
+              <td class="computed" id="ge-t3-2">0</td><td class="computed" id="ge-t3-3">0</td>
+            </tr>
+            <tr>
+              <td class="op-name">Réinvestissement agricole (≈ 20% des bénéfices)</td>
+              <td><input type="number" class="ge-input" id="ge-reinv0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-reinv1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-reinv2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-reinv3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Autres revenus <span style="font-size:10px;color:var(--text-s)">(= onglet Autres Rev.)</span></td>
+              <td class="computed" id="ge-ar0">0</td><td class="computed" id="ge-ar1">0</td>
+              <td class="computed" id="ge-ar2">0</td><td class="computed" id="ge-ar3">0</td>
+            </tr>
+            <tr class="total-row">
+              <td><b>🔵 BÉNÉFICE TOTAL FAMILIAL</b><br><span style="font-size:10px;font-weight:400">= T1 + T2 − T3 − Réinv. + Autres Rev.</span></td>
+              <td class="computed" id="ge-btf0" style="color:var(--earth);font-size:14px">0</td>
+              <td class="computed" id="ge-btf1" style="color:var(--earth);font-size:14px">0</td>
+              <td class="computed" id="ge-btf2" style="color:var(--earth);font-size:14px">0</td>
+              <td class="computed" id="ge-btf3" style="color:var(--earth);font-size:14px">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coûts familiaux -->
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#5c1a1a,#8c2a2a)">
+      <h3>🏠 Coût des Besoins Familiaux</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Désignation</th>
+              <th style="width:85px">An 0</th>
+              <th style="width:85px">An 1</th>
+              <th style="width:85px">An 2</th>
+              <th style="width:85px">An 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="op-name">Total des valeurs consommées <span style="font-size:10px;color:var(--text-s)">(= Comm. consommé vég+anim)</span></td>
+              <td class="computed" id="ge-conso0">0</td><td class="computed" id="ge-conso1">0</td>
+              <td class="computed" id="ge-conso2">0</td><td class="computed" id="ge-conso3">0</td>
+            </tr>
+            <tr>
+              <td class="op-name">Scolarité</td>
+              <td><input type="number" class="ge-input" id="ge-scol0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-scol1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-scol2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-scol3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Santé</td>
+              <td><input type="number" class="ge-input" id="ge-sante0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-sante1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-sante2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-sante3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Équipement de la maison</td>
+              <td><input type="number" class="ge-input" id="ge-equip0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-equip1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-equip2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-equip3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Impôts, deniers de culte</td>
+              <td><input type="number" class="ge-input" id="ge-impo0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-impo1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-impo2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-impo3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Autres coûts annexes (amis, condiments…)</td>
+              <td><input type="number" class="ge-input" id="ge-autre0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-autre1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-autre2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-autre3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Voyage</td>
+              <td><input type="number" class="ge-input" id="ge-voy0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-voy1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-voy2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-voy3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Loisir</td>
+              <td><input type="number" class="ge-input" id="ge-loisir0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-loisir1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-loisir2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-loisir3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr>
+              <td class="op-name">Habillement</td>
+              <td><input type="number" class="ge-input" id="ge-hab0" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-hab1" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-hab2" placeholder="0" oninput="calcGestion()"></td>
+              <td><input type="number" class="ge-input" id="ge-hab3" placeholder="0" oninput="calcGestion()"></td>
+            </tr>
+            <tr class="subtotal-row">
+              <td><b>Charge totale</b></td>
+              <td class="computed" id="ge-charge0">0</td><td class="computed" id="ge-charge1">0</td>
+              <td class="computed" id="ge-charge2">0</td><td class="computed" id="ge-charge3">0</td>
+            </tr>
+            <tr class="total-row" style="background:linear-gradient(90deg,rgba(45,74,30,.15),rgba(78,140,56,.1))">
+              <td><b>💰 ÉPARGNE</b><br><span style="font-size:10px;font-weight:400">= Bén. Total − Charge + Reste non vendu/consommé</span></td>
+              <td class="computed" id="ge-epargne0" style="font-size:14px">0</td>
+              <td class="computed" id="ge-epargne1" style="font-size:14px">0</td>
+              <td class="computed" id="ge-epargne2" style="font-size:14px">0</td>
+              <td class="computed" id="ge-epargne3" style="font-size:14px">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seuil de durabilité ESLA -->
+  <div class="card" id="ge-seuil-card">
+    <div class="card-head" style="background:linear-gradient(135deg,#c9a227,#e8be45)">
+      <h3 style="color:#1c2b18">🏆 Seuil de Durabilité ESLA</h3>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Indicateur</th>
+              <th style="width:85px">An 0</th>
+              <th style="width:85px">An 1</th>
+              <th style="width:85px">An 2</th>
+              <th style="width:85px">An 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="op-name">Bénéfice total familial (FCFA)</td>
+              <td class="computed" id="seuil-btf0">0</td><td class="computed" id="seuil-btf1">0</td>
+              <td class="computed" id="seuil-btf2">0</td><td class="computed" id="seuil-btf3">0</td>
+            </tr>
+            <tr>
+              <td class="op-name">Membres du ménage</td>
+              <td class="computed" id="seuil-men0">–</td><td class="computed" id="seuil-men1">–</td>
+              <td class="computed" id="seuil-men2">–</td><td class="computed" id="seuil-men3">–</td>
+            </tr>
+            <tr>
+              <td class="op-name">Revenu / personne / an (FCFA)</td>
+              <td class="computed" id="seuil-rppa0">–</td><td class="computed" id="seuil-rppa1">–</td>
+              <td class="computed" id="seuil-rppa2">–</td><td class="computed" id="seuil-rppa3">–</td>
+            </tr>
+            <tr>
+              <td class="op-name">Revenu / personne / jour (FCFA)</td>
+              <td class="computed" id="seuil-rppj0">–</td><td class="computed" id="seuil-rppj1">–</td>
+              <td class="computed" id="seuil-rppj2">–</td><td class="computed" id="seuil-rppj3">–</td>
+            </tr>
+            <tr>
+              <td class="op-name">Seuil de durabilité (FCFA/pers/j)</td>
+              <td class="computed" id="seuil-val0" style="color:var(--gold)">–</td>
+              <td class="computed" id="seuil-val1" style="color:var(--gold)">–</td>
+              <td class="computed" id="seuil-val2" style="color:var(--gold)">–</td>
+              <td class="computed" id="seuil-val3" style="color:var(--gold)">–</td>
+            </tr>
+            <tr class="total-row">
+              <td><b>✅ Évaluation durabilité</b></td>
+              <td id="seuil-ev0" style="font-size:13px">–</td>
+              <td id="seuil-ev1" style="font-size:13px">–</td>
+              <td id="seuil-ev2" style="font-size:13px">–</td>
+              <td id="seuil-ev3" style="font-size:13px">–</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Observations soudure -->
+      <div class="sdiv" style="margin-top:12px">Observations & Périodes de soudure</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fgrp"><label>Coût élevé alimentation</label><input type="text" id="ge-obs-alim" placeholder="Ex : juillet-août"></div>
+        <div class="fgrp"><label>Achat de semences</label><input type="text" id="ge-obs-sem" placeholder="Ex : mars-avril"></div>
+        <div class="fgrp"><label>Dépenses maladie</label><input type="text" id="ge-obs-mal" placeholder="Ex : juillet-déc"></div>
+        <div class="fgrp"><label>Dépenses scolarité</label><input type="text" id="ge-obs-scol" placeholder="Ex : sept-déc"></div>
+      </div>
+      <div class="fgrp"><label>Note de synthèse</label>
+        <textarea id="ge-note" rows="2" placeholder="Le ménage génère des excédents..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-s btn-sm" onclick="clearGestion()">🗑 Effacer</button>
+    <button class="btn btn-p" onclick="saveGestion()">💾 Sauvegarder</button>
+  </div>
+</div>
+
+<!-- ══ CAPITALISATION ══ -->
+<div class="sec" id="capita">
+
+  <!-- ── Barre de filtre ── -->
+  <div class="cap-topbar">
+    <div class="cap-topbar-title">🏅 Tableau de Capitalisation – CODASC / PAAD</div>
+    <div class="cap-filters">
+      <div class="cap-fgroup">
+        <label>Regrouper par</label>
+        <div class="cap-seg" id="cap-group-seg">
+          <button class="cap-seg-btn active" data-g="dept" onclick="setCapGroup(this)">Département</button>
+          <button class="cap-seg-btn" data-g="commune" onclick="setCapGroup(this)">Commune</button>
+          <button class="cap-seg-btn" data-g="village" onclick="setCapGroup(this)">Village</button>
+        </div>
+      </div>
+      <div class="cap-fgroup">
+        <label>Année de référence</label>
+        <div class="cap-seg" id="cap-year-seg">
+          <button class="cap-seg-btn active" data-y="1" onclick="setCapYear(this)">An 1</button>
+          <button class="cap-seg-btn" data-y="2" onclick="setCapYear(this)">An 2</button>
+          <button class="cap-seg-btn" data-y="3" onclick="setCapYear(this)">An 3</button>
+        </div>
+      </div>
+      <div class="cap-fgroup" style="justify-content:flex-end">
+        <label style="opacity:0">.</label>
+        <button class="btn btn-p btn-sm" onclick="buildCapita()">🔄 Actualiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KPIs globaux ── -->
+  <div class="cap-kpi-band" id="cap-kpi-band"></div>
+
+  <!-- ── Tableau de synthèse principal ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#1c3220,#2d5a35);display:flex;align-items:center;justify-content:space-between">
+      <h3 id="cap-main-title">📊 Synthèse par Département – An 1</h3>
+      <button class="btn btn-s btn-sm" onclick="exportCapCSV()" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);font-size:11px">📥 Export CSV</button>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="cap-table" id="cap-main-table">
+          <thead id="cap-thead"></thead>
+          <tbody id="cap-tbody"></tbody>
+          <tfoot id="cap-tfoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 1. AGRO-ÉCOLOGIE ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#1a4a2a,#2d7040)">
+      <h3>🌱 Promotion de l'Agro-écologie</h3>
+    </div>
+    <div class="card-body">
+      <div id="cap-agro-kpi" class="dist-block"></div>
+      <div class="cap-sec-head"><span>Pratiques agro-écologiques adoptées (% EAF)</span></div>
+      <div id="cap-agro-bars"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Fumure organique par groupe géographique</span></div>
+      <div id="cap-agro-group-bars"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Cultures pratiquées (% EAF)</span></div>
+      <div id="cap-cultures-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── 2. SÉCURITÉ ALIMENTAIRE ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#4a3000,#7a5000)">
+      <h3>🍽️ Sécurité Alimentaire</h3>
+    </div>
+    <div class="card-body">
+      <div id="cap-alim-kpi" class="dist-block"></div>
+      <div class="cap-sec-head"><span>Revenu / personne / jour – Distribution (FCFA)</span></div>
+      <div id="cap-alim-dist-bars"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Taux d'autoconsommation végétale par groupe</span></div>
+      <div id="cap-alim-group-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── 3. DIVERSIFICATION DES REVENUS ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#3a1a5c,#5a2a8c)">
+      <h3>💰 Diversification des Revenus</h3>
+    </div>
+    <div class="card-body">
+      <div id="cap-div-kpi" class="dist-block"></div>
+      <div class="cap-sec-head"><span>Structure des sources de revenus (FCFA)</span></div>
+      <div id="cap-div-sources"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Nombre de sources de revenus hors production / EAF</span></div>
+      <div id="cap-div-nbsources"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Filières d'élevage pratiquées (% EAF)</span></div>
+      <div id="cap-elev-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── 4. COOPÉRATIVES & AVEC ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#5c2200,#8c3c10)">
+      <h3>🤝 Coopératives & AVEC / SILC / BCW</h3>
+    </div>
+    <div class="card-body">
+      <div class="ring-grid" id="cap-coop-rings"></div>
+      <div class="cap-sec-head"><span>Appartenance aux organisations par groupe</span></div>
+      <div id="cap-coop-group-bars"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Impact des organisations sur le revenu familial</span></div>
+      <div id="cap-coop-impact"></div>
+    </div>
+  </div>
+
+  <!-- ── 5. DURABILITÉ ESLA ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#b8900a,#e8be45)">
+      <h3 style="color:#1c2b18">🏆 Durabilité ESLA – Seuil de Subsistance</h3>
+    </div>
+    <div class="card-body">
+      <div id="cap-seuil-evol" class="dist-block"></div>
+      <div class="cap-sec-head"><span>% EAF durables par groupe (An <span id="cap-yr-lbl">1</span>)</span></div>
+      <div id="cap-seuil-group-bars"></div>
+      <div class="cap-sec-head" style="margin-top:14px"><span>Revenu familial moyen par groupe (FCFA)</span></div>
+      <div id="cap-rev-group-bars"></div>
+    </div>
+  </div>
+
+  <!-- ── 6. NOTES DE CAPITALISATION ── -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head" style="background:linear-gradient(135deg,#2a2a2a,#444)">
+      <h3>📝 Notes de Capitalisation</h3>
+    </div>
+    <div class="card-body">
+      <div class="fgrp">
+        <label>✅ Bonnes pratiques & Leçons apprises</label>
+        <textarea id="cap-lecons" rows="3" placeholder="Ex : L'utilisation du compost dans les champs de maïs à Pitoa a augmenté les rendements de 35%…"></textarea>
+      </div>
+      <div class="fgrp">
+        <label>🔁 Recommandations pour la prochaine phase</label>
+        <textarea id="cap-reco" rows="3" placeholder="Ex : Renforcer les AVEC dans les villages isolés du Mayo-Louti…"></textarea>
+      </div>
+      <div class="fgrp">
+        <label>⚡ Défis & Contraintes identifiés</label>
+        <textarea id="cap-defis" rows="2" placeholder="Ex : Accès limité aux intrants biologiques en saison sèche…"></textarea>
+      </div>
+      <div class="fgrp">
+        <label>📌 Priorités stratégiques</label>
+        <textarea id="cap-priorites" rows="2" placeholder="Ex : Développer les marchés de vente groupée via les coopératives…"></textarea>
+      </div>
+      <button class="btn btn-p btn-sm" onclick="saveCapNotes()">💾 Sauvegarder les notes</button>
+    </div>
+  </div>
+
+</div><!-- /capita -->
+
+<!-- ══ PARAMÈTRES ══ -->
+<div class="sec" id="param">
+  <div class="card">
+    <div class="card-head"><h3>⚙️ Agent & Configuration</h3></div>
+    <div class="card-body">
+      <div class="fgrp"><label>Votre nom</label><input type="text" id="p-nom" placeholder="Nom de l'agent"></div>
+      <div class="fgrp"><label>Zone d'intervention</label><input type="text" id="p-zone" placeholder="ZG CODASC Garoua"></div>
+      <div class="fgrp"><label>Seuil durabilité (FCFA/pers/jour)</label><input type="number" id="p-seuil" value="500" min="100"><div class="hint">Standard ESLA ≈ 500 FCFA/j</div></div>
+      <button class="btn btn-p" onclick="saveParams()">✅ Enregistrer</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>💾 Données</h3></div>
+    <div class="card-body">
+      <div class="btn-row">
+        <button class="btn btn-s btn-sm" onclick="exportJSON()">📥 JSON</button>
+        <button class="btn btn-s btn-sm" onclick="exportCSV()">📊 CSV</button>
+        <button class="btn btn-s btn-sm" style="color:var(--red)" onclick="clearAll()">🗑 Tout effacer</button>
+      </div>
+      <div id="p-info" style="margin-top:10px;font-size:11px;color:var(--text-s)"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-wrap -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA DEFINITIONS – exact from Excel Production sheet
+// ═══════════════════════════════════════════════════════
+
+const CULTURES = [
+  { id:'mais',   label:'MAÏS',         emoji:'🌽', unite:'Ha' },
+  { id:'niebe',  label:'NIÉBÉ',        emoji:'🫘', unite:'Ha' },
+  { id:'arach',  label:'ARACHIDE',     emoji:'🥜', unite:'Quart' },
+  { id:'ssp',    label:'SORGHO SP',    emoji:'🌾', unite:'Ha' },
+  { id:'sss',    label:'SORGHO SS',    emoji:'🌾', unite:'Ha' },
+  { id:'rizirr', label:'RIZ IRRIGUÉ',  emoji:'🌾', unite:'Ha' },
+  { id:'rizpluv',label:'RIZ PLUVIAL',  emoji:'🌾', unite:'Ha' },
+  { id:'sesame', label:'SÉSAME',       emoji:'🌱', unite:'Ha' },
+  { id:'voan',   label:'VOANDZOU',     emoji:'🫛', unite:'Ha' },
+  { id:'fruits', label:'ARBRES FRUITIERS', emoji:'🌳', unite:'Ha' },
+  { id:'marai',  label:'MARAÎCHERS',   emoji:'🥬', unite:'Ha' },
+  { id:'coton',  label:'COTON',        emoji:'☁️', unite:'Ha' },
+];
+
+// Lignes du compte d'exploitation végétal (structure Excel exacte)
+// type: 'cat'=catégorie, 'op'=opération, 'sub'=sous-total, 'res'=résumé, 'tot'=total
+function getCEVegRows() {
+  return [
+    { id:'terrain',     type:'op', cat:'FONCIER', label:'Terrain (Héritage)', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'def_int',     type:'op', cat:'DÉFRICHAGE', label:'Défrichage: Intrants', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'def_mat',     type:'op', cat:'', label:'Défrichage: Matériels', unite:'Machette', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'def_mof',     type:'op', cat:'', label:'Défrichage: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'def_mop',     type:'op', cat:'', label:'Défrichage: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_def',     type:'sub', label:'Sous-total Défrichage', ids:['def_int','def_mat','def_mof','def_mop'] },
+    { id:'lab_int',     type:'op', cat:'LABOUR', label:'Labour: Intrants', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'lab_mat',     type:'op', cat:'', label:'Labour: Matériels', unite:'Charrue', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'lab_mof',     type:'op', cat:'', label:'Labour: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'lab_mop',     type:'op', cat:'', label:'Labour: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_lab',     type:'sub', label:'Sous-total Labour', ids:['lab_int','lab_mat','lab_mof','lab_mop'] },
+    { id:'sem_prod',    type:'op', cat:'SEMENCES', label:'Production de semences', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sem_acq',     type:'op', cat:'', label:'Acquisition de semences', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_sem',     type:'sub', label:'Sous-total Semences', ids:['sem_prod','sem_acq'] },
+    { id:'semis_int',   type:'op', cat:'SEMIS', label:'Semis: Intrants', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'semis_mat',   type:'op', cat:'', label:'Semis: Matériels', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'semis_mof',   type:'op', cat:'', label:'Semis: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'semis_mop',   type:'op', cat:'', label:'Semis: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_semis',   type:'sub', label:'Sous-total Semis', ids:['semis_int','semis_mat','semis_mof','semis_mop'] },
+    { id:'sar_int',     type:'op', cat:'SARCLAGE', label:'Désherbage/Saclage: Intrants', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sar_mat',     type:'op', cat:'', label:'Désherbage: Matériels (Houe)', unite:'Houe', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sar_mof',     type:'op', cat:'', label:'Désherbage: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sar_mop',     type:'op', cat:'', label:'Désherbage: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_sar',     type:'sub', label:'Sous-total Sarclage', ids:['sar_int','sar_mat','sar_mof','sar_mop'] },
+    { id:'fum_compost', type:'op', cat:'FUMURE', label:'Production Compost (Int+Mat+MO)', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_liquide', type:'op', cat:'', label:'Engrais liquide (NPK)', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_fumier',  type:'op', cat:'', label:'Production Fumier', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_synth',   type:'op', cat:'', label:'Acquisition fumure de synthèse', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_app_mat', type:'op', cat:'', label:'Application fumure: Matériels', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_app_mof', type:'op', cat:'', label:'Application fumure: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'fum_app_mop', type:'op', cat:'', label:'Application fumure: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_fum',     type:'sub', label:'Sous-total Fumure', ids:['fum_compost','fum_liquide','fum_fumier','fum_synth','fum_app_mat','fum_app_mof','fum_app_mop'] },
+    { id:'pest_nat',    type:'op', cat:'PROTECTION', label:'Pesticide naturel (Int+Mat+MO)', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'pest_synth',  type:'op', cat:'', label:'Acquisition Pesticide synthèse', unite:'Sachet', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'pest_mat',    type:'op', cat:'', label:'Application Pesticide: Matériels (ULVA)', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'pest_mof',    type:'op', cat:'', label:'Application Pesticide: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'pest_mop',    type:'op', cat:'', label:'Application Pesticide: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_pest',    type:'sub', label:'Sous-total Protection', ids:['pest_nat','pest_synth','pest_mat','pest_mof','pest_mop'] },
+    { id:'rec_mat',     type:'op', cat:'RÉCOLTE', label:'Récolte: Matériels', unite:'', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'rec_mof',     type:'op', cat:'', label:'Récolte: M.O familiale', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'rec_mop',     type:'op', cat:'', label:'Récolte: M.O payée', unite:'Ha', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_rec',     type:'sub', label:'Sous-total Récolte', ids:['rec_mat','rec_mof','rec_mop'] },
+    { id:'transf',      type:'op', cat:'POST-RÉCOLTE', label:'Transformation (Int+Mat+MO)', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'transport',   type:'op', cat:'', label:'Transport (Mat+MO)', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'stockage',    type:'op', cat:'', label:'Stockage/Conservation', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'emball',      type:'op', cat:'', label:'Conditionnement/Emballage (Sacs)', unite:'Kg', hasQty:true, hasTemps:true, hasPU:true },
+    { id:'sub_post',    type:'sub', label:'Sous-total Post-récolte', ids:['transf','transport','stockage','emball'] },
+    { id:'TOTAL',       type:'tot', label:'TOTAL COÛT DE PRODUCTION' },
+    // Résumé structuré
+    { id:'RES_terrain', type:'res', label:'Terrain', ids:['terrain'] },
+    { id:'RES_intrants',type:'res', label:'Intrants', ids:['def_int','lab_int','sem_acq','semis_int','sar_int','fum_synth','pest_synth'] },
+    { id:'RES_mat',     type:'res', label:'Matériels', ids:['def_mat','lab_mat','semis_mat','sar_mat','fum_app_mat','pest_mat','rec_mat'] },
+    { id:'RES_mof',     type:'res', label:'M.O familiale', ids:['def_mof','lab_mof','sem_prod','semis_mof','sar_mof','fum_compost','fum_liquide','fum_fumier','fum_app_mof','pest_nat','pest_mof','rec_mof','transf'] },
+    { id:'RES_mop',     type:'res', label:'M.O payée', ids:['def_mop','lab_mop','semis_mop','sar_mop','fum_app_mop','pest_mop','rec_mop'] },
+    { id:'RES_post',    type:'res', label:'Post-récolte', ids:['transport','stockage','emball'] },
+  ];
+}
+
+const ELEVAGES = [
+  { id:'volaille', label:'VOLAILLE', emoji:'🐔', unite:'Têtes' },
+  { id:'lapin',    label:'LAPIN',    emoji:'🐇', unite:'Têtes' },
+  { id:'ovin',     label:'OVIN',     emoji:'🐑', unite:'Têtes' },
+  { id:'caprin',   label:'CAPRIN',   emoji:'🐐', unite:'Têtes' },
+  { id:'porc',     label:'PORC',     emoji:'🐖', unite:'Têtes' },
+  { id:'bovin',    label:'BOVIN',    emoji:'🐄', unite:'Têtes' },
+];
+
+function getCEElevRows() {
+  return [
+    { id:'alim',   label:'Alimentation',               unite:'Kg',    hasQty:true, hasPU:true },
+    { id:'sante',  label:'Santé animale',               unite:'animal', hasQty:true, hasPU:true },
+    { id:'loge',   label:'Logement',                    unite:'m²',    hasQty:true, hasPU:true },
+    { id:'secu',   label:'Sécurité',                    unite:'mois',  hasQty:true, hasPU:true },
+    { id:'gest',   label:"Gestion/conduite de l'élevage", unite:'mois', hasQty:true, hasPU:true },
+    { id:'mo',     label:"Main d'œuvre (familiale)",    unite:'mois',  hasQty:true, hasPU:true },
+    { id:'mop',    label:"Main d'œuvre payée",          unite:'mois',  hasQty:true, hasPU:true },
+  ];
+}
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+const DB = 'esla_prod_v2';
+let S = { eafs:[], vegData:{}, elevData:{}, agent:{nom:'',zone:''}, seuil:500 };
+
+function loadS(){ try{ const r=localStorage.getItem(DB); if(r) S={...S,...JSON.parse(r)}; }catch(e){} }
+function saveS(){ try{ localStorage.setItem(DB,JSON.stringify(S)); }catch(e){ toast('⚠️ Erreur stockage'); } }
+
+// Active state
+let curEAF='', curVegCulture='mais', curVyrIdx=0;
+let curElevEAF='', curElevSpec='volaille', curEyrIdx=0;
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  loadS();
+  setTimeout(hideSplash, 1600);
+  buildVegTabs();
+  buildElevTabs();
+  document.getElementById('e-date').value = new Date().toISOString().split('T')[0];
+  restoreParams();
+  refreshAll();
+  setupOffline();
+});
+
+function hideSplash(){
+  const s=document.getElementById('splash');
+  s.style.opacity='0';
+  setTimeout(()=>s.remove(),500);
+}
+
+function setupOffline(){
+  const b=document.getElementById('offBar');
+  const upd=()=>navigator.onLine?b.classList.remove('show'):b.classList.add('show');
+  window.addEventListener('online',upd); window.addEventListener('offline',upd); upd();
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.addEventListener('click',()=>go(b.dataset.s));
+});
+function go(id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('active',s.id===id));
+  window.scrollTo(0,0);
+  if(id==='resume') computeResume();
+  if(id==='veg'||id==='elev') refreshSelects();
+}
+
+// ═══════════════════════════════════════════════════════
+//  TABS BUILD
+// ═══════════════════════════════════════════════════════
+function buildVegTabs(){
+  const wrap=document.getElementById('veg-tabs');
+  wrap.innerHTML=CULTURES.map(c=>`
+    <div class="spec-tab ${c.id===curVegCulture?'active':''}" data-c="${c.id}" onclick="selectVegCulture(this,'${c.id}')">
+      ${c.emoji} ${c.label}
+    </div>`).join('');
+  renderCE();
+}
+
+function buildElevTabs(){
+  const wrap=document.getElementById('elev-tabs');
+  wrap.innerHTML=ELEVAGES.map(e=>`
+    <div class="spec-tab ${e.id===curElevSpec?'active':''}" data-c="${e.id}" onclick="selectElev(this,'${e.id}')">
+      ${e.emoji} ${e.label}
+    </div>`).join('');
+  renderElev();
+}
+
+function selectVegCulture(el,id){
+  document.querySelectorAll('#veg-tabs .spec-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curVegCulture=id;
+  renderCE();
+}
+
+function selectElev(el,id){
+  document.querySelectorAll('#elev-tabs .spec-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curElevSpec=id;
+  renderElev();
+}
+
+function setVyr(el){
+  document.querySelectorAll('#vyr .yr-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curVyrIdx=+el.dataset.y;
+  renderCE();
+}
+
+function setEyr(el){
+  document.querySelectorAll('#eyr .yr-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  curEyrIdx=+el.dataset.y;
+  renderElev();
+}
+
+function onEAFChange(){ curEAF=document.getElementById('v-eaf').value; renderCE(); }
+function onElevEAFChange(){ curElevEAF=document.getElementById('el-eaf').value; renderElev(); }
+
+// ═══════════════════════════════════════════════════════
+//  COMPTE D'EXPLOITATION VÉGÉTAL
+// ═══════════════════════════════════════════════════════
+function getVKey(eaf,culture,yr){ return `${eaf}|${culture}|yr${yr}`; }
+
+function renderCE(){
+  const body=document.getElementById('veg-body');
+  const cult=CULTURES.find(c=>c.id===curVegCulture);
+  const key=getVKey(curEAF,curVegCulture,curVyrIdx);
+  const saved=S.vegData[key]||{};
+  const rows=getCEVegRows().filter(r=>r.type==='op'||r.type==='sub'||r.type==='tot');
+  const anLbl=['An 0 (base)','An 1','An 2','An 3'][curVyrIdx];
+
+  let html=`
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#2d5a20,#1e3a14)">
+      <h3>${cult.emoji} ${cult.label} — ${anLbl}</h3>
+      <span style="font-size:11px;opacity:.7">${cult.unite}</span>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="ce-table" id="ce-tbl">
+          <thead>
+            <tr>
+              <th style="min-width:160px">Opération</th>
+              <th style="width:45px">Unité</th>
+              <th style="width:62px">Quantité</th>
+              <th style="width:58px">Tps (H)</th>
+              <th style="width:72px">P.U (FCFA)</th>
+              <th style="width:80px">Coût total</th>
+              <th style="width:55px">% Coût</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+  let totalGen=0;
+  const subtotals={};
+
+  rows.forEach(r=>{
+    if(r.type==='op'){
+      const d=saved[r.id]||{};
+      const qty=d.qty||0, temps=d.temps||0, pu=d.pu||0;
+      const ct=qty*pu;
+      html+=`
+        <tr>
+          ${r.cat?`<td class="op-name"><b style="font-size:9px;color:var(--earth-m);display:block">${r.cat}</b>${r.label}</td>`:`<td class="op-name" style="padding-left:16px">${r.label}</td>`}
+          <td class="op-unit">${r.unite}</td>
+          <td><input type="number" id="ce-${r.id}-qty" value="${qty||''}" min="0" step="any" placeholder="0" oninput="calcCE()"></td>
+          <td><input type="number" id="ce-${r.id}-temps" value="${temps||''}" min="0" step="any" placeholder="0" oninput="calcCE()"></td>
+          <td><input type="number" id="ce-${r.id}-pu" value="${pu||''}" min="0" step="any" placeholder="0" oninput="calcCE()"></td>
+          <td class="computed" id="ce-${r.id}-ct">${fmt(ct)}</td>
+          <td class="pct-cell" id="ce-${r.id}-pct">–</td>
+        </tr>`;
+    } else if(r.type==='sub'){
+      html+=`
+        <tr class="subtotal-row">
+          <td class="op-name" colspan="5">↳ ${r.label}</td>
+          <td class="computed" id="ce-${r.id}-ct">0</td>
+          <td class="pct-cell" id="ce-${r.id}-pct">–</td>
+        </tr>`;
+    } else if(r.type==='tot'){
+      html+=`
+        <tr class="total-row">
+          <td class="op-name" colspan="5">🔴 ${r.label}</td>
+          <td class="computed" id="ce-TOTAL-ct">0 FCFA</td>
+          <td class="pct-cell">100%</td>
+        </tr>`;
+    }
+  });
+
+  html+=`</tbody></table></div>`;
+
+  // Résumé
+  html+=`
+    <div class="sdiv" style="margin:14px 0 8px">Résumé par poste de coût</div>
+    <div class="ce-wrap">
+      <table class="ce-table">
+        <thead><tr>
+          <th>Poste</th>
+          <th style="width:90px">Montant</th>
+          <th style="width:60px">%</th>
+        </tr></thead>
+        <tbody id="ce-res-body"></tbody>
+        <tfoot><tr class="resume-total">
+          <td><b>TOTAL</b></td>
+          <td class="computed" id="ce-res-tot">0</td>
+          <td class="pct-cell">100%</td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>`;
+
+  body.innerHTML=html;
+  calcCE();
+}
+
+function calcCE(){
+  const rows=getCEVegRows();
+  const opRows=rows.filter(r=>r.type==='op');
+  const vals={};
+
+  // Compute each op
+  opRows.forEach(r=>{
+    const qty=+document.getElementById(`ce-${r.id}-qty`)?.value||0;
+    const pu=+document.getElementById(`ce-${r.id}-pu`)?.value||0;
+    const ct=qty*pu;
+    vals[r.id]=ct;
+    const ctEl=document.getElementById(`ce-${r.id}-ct`);
+    if(ctEl) ctEl.textContent=fmt(ct);
+  });
+
+  // Subtotals
+  rows.filter(r=>r.type==='sub').forEach(r=>{
+    const st=r.ids.reduce((s,id)=>s+(vals[id]||0),0);
+    vals[r.id]=st;
+    const el=document.getElementById(`ce-${r.id}-ct`);
+    if(el) el.textContent=fmt(st);
+  });
+
+  // Total
+  const total=opRows.reduce((s,r)=>s+(vals[r.id]||0),0);
+  const totEl=document.getElementById('ce-TOTAL-ct');
+  if(totEl) totEl.textContent=fmt(total)+' FCFA';
+
+  // % column
+  opRows.forEach(r=>{
+    const pctEl=document.getElementById(`ce-${r.id}-pct`);
+    if(pctEl) pctEl.textContent=total>0?((vals[r.id]/total*100).toFixed(1)+'%'):'–';
+  });
+  rows.filter(r=>r.type==='sub').forEach(r=>{
+    const pctEl=document.getElementById(`ce-${r.id}-pct`);
+    if(pctEl) pctEl.textContent=total>0?((vals[r.id]/total*100).toFixed(1)+'%'):'–';
+  });
+
+  // Résumé
+  const resRows=rows.filter(r=>r.type==='res');
+  const resBod=document.getElementById('ce-res-body');
+  if(resBod){
+    let html='';
+    resRows.forEach(r=>{
+      const mt=r.ids.reduce((s,id)=>s+(vals[id]||0),0);
+      const pct=total>0?(mt/total*100).toFixed(1):'0.0';
+      html+=`<tr class="resume-row"><td>${r.label}</td><td class="computed">${fmt(mt)}</td><td class="pct-cell">${pct}%</td></tr>`;
+    });
+    resBod.innerHTML=html;
+    const rtEl=document.getElementById('ce-res-tot');
+    if(rtEl) rtEl.textContent=fmt(total)+' FCFA';
+  }
+}
+
+function saveCE(){
+  if(!curEAF){ toast('⚠️ Sélectionnez une EAF'); return; }
+  const key=getVKey(curEAF,curVegCulture,curVyrIdx);
+  const rows=getCEVegRows().filter(r=>r.type==='op');
+  const d={};
+  rows.forEach(r=>{
+    d[r.id]={
+      qty:+document.getElementById(`ce-${r.id}-qty`)?.value||0,
+      temps:+document.getElementById(`ce-${r.id}-temps`)?.value||0,
+      pu:+document.getElementById(`ce-${r.id}-pu`)?.value||0,
+    };
+  });
+  S.vegData[key]=d;
+  saveS();
+  refreshDash();
+  toast(`✅ ${CULTURES.find(c=>c.id===curVegCulture)?.label} An${curVyrIdx} sauvegardé`);
+}
+
+function clearCE(){
+  const rows=getCEVegRows().filter(r=>r.type==='op');
+  rows.forEach(r=>{
+    ['qty','temps','pu'].forEach(f=>{const el=document.getElementById(`ce-${r.id}-${f}`);if(el)el.value='';});
+  });
+  calcCE();
+}
+
+// ═══════════════════════════════════════════════════════
+//  COMPTE D'EXPLOITATION ÉLEVAGE
+// ═══════════════════════════════════════════════════════
+function getEKey(eaf,elev,yr){ return `${eaf}|${elev}|yr${yr}`; }
+
+function renderElev(){
+  const body=document.getElementById('elev-body');
+  const spec=ELEVAGES.find(e=>e.id===curElevSpec);
+  const key=getEKey(curElevEAF,curElevSpec,curEyrIdx);
+  const saved=S.elevData[key]||{};
+  const rows=getCEElevRows();
+  const anLbl=['An 0 (base)','An 1','An 2','An 3'][curEyrIdx];
+
+  let html=`
+  <div class="card">
+    <div class="card-head" style="background:linear-gradient(135deg,#4a3820,#6b5230)">
+      <h3>${spec.emoji} ${spec.label} — ${anLbl}</h3>
+      <span style="font-size:11px;opacity:.7">Unité : ${spec.unite}</span>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="ce-wrap">
+        <table class="elev-table">
+          <thead>
+            <tr>
+              <th style="min-width:140px">Paramètre</th>
+              <th style="width:50px">Unité</th>
+              <th style="width:65px">Quantité</th>
+              <th style="width:75px">P.U (FCFA)</th>
+              <th style="width:85px">Coût total</th>
+              <th style="width:55px">%</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+  rows.forEach(r=>{
+    const d=saved[r.id]||{};
+    const qty=d.qty||0, pu=d.pu||0;
+    html+=`
+      <tr>
+        <td class="param-name">${r.label}</td>
+        <td class="param-unit">${r.unite}</td>
+        <td><input type="number" id="el-${r.id}-qty" value="${qty||''}" min="0" step="any" placeholder="0" oninput="calcElev()"></td>
+        <td><input type="number" id="el-${r.id}-pu" value="${pu||''}" min="0" step="any" placeholder="0" oninput="calcElev()"></td>
+        <td class="computed" id="el-${r.id}-ct">${fmt(qty*pu)}</td>
+        <td class="pct" id="el-${r.id}-pct">–</td>
+      </tr>`;
+  });
+
+  html+=`
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="4"><b>TOTAL ${spec.label}</b></td>
+              <td class="computed" id="el-TOTAL-ct">0 FCFA</td>
+              <td class="pct">100%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>`;
+
+  body.innerHTML=html;
+  calcElev();
+}
+
+function calcElev(){
+  const rows=getCEElevRows();
+  let total=0;
+  rows.forEach(r=>{
+    const qty=+document.getElementById(`el-${r.id}-qty`)?.value||0;
+    const pu=+document.getElementById(`el-${r.id}-pu`)?.value||0;
+    const ct=qty*pu;
+    total+=ct;
+    const ctEl=document.getElementById(`el-${r.id}-ct`);
+    if(ctEl) ctEl.textContent=fmt(ct);
+  });
+  const totEl=document.getElementById('el-TOTAL-ct');
+  if(totEl) totEl.textContent=fmt(total)+' FCFA';
+  rows.forEach(r=>{
+    const qty=+document.getElementById(`el-${r.id}-qty`)?.value||0;
+    const pu=+document.getElementById(`el-${r.id}-pu`)?.value||0;
+    const ct=qty*pu;
+    const pctEl=document.getElementById(`el-${r.id}-pct`);
+    if(pctEl) pctEl.textContent=total>0?((ct/total*100).toFixed(1)+'%'):'–';
+  });
+}
+
+function saveElev(){
+  if(!curElevEAF){ toast('⚠️ Sélectionnez une EAF'); return; }
+  const key=getEKey(curElevEAF,curElevSpec,curEyrIdx);
+  const rows=getCEElevRows();
+  const d={};
+  rows.forEach(r=>{
+    d[r.id]={
+      qty:+document.getElementById(`el-${r.id}-qty`)?.value||0,
+      pu:+document.getElementById(`el-${r.id}-pu`)?.value||0,
+    };
+  });
+  S.elevData[key]=d;
+  saveS();
+  refreshDash();
+  toast(`✅ ${ELEVAGES.find(e=>e.id===curElevSpec)?.label} An${curEyrIdx} sauvegardé`);
+}
+
+function clearElev(){
+  getCEElevRows().forEach(r=>{
+    ['qty','pu'].forEach(f=>{const el=document.getElementById(`el-${r.id}-${f}`);if(el)el.value='';});
+  });
+  calcElev();
+}
+
+// ═══════════════════════════════════════════════════════
+//  RÉSUMÉ GLOBAL
+// ═══════════════════════════════════════════════════════
+function computeResume(){
+  const eafId=document.getElementById('r-eaf').value;
+  const body=document.getElementById('resume-body');
+  if(!eafId){ body.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-s);font-size:13px">Sélectionnez une EAF</div>'; return; }
+  const eaf=S.eafs.find(e=>e.id===eafId);
+  if(!eaf){ return; }
+
+  const rows=getCEVegRows();
+
+  // Compute totals per culture per year
+  const vegTot={}; // {yr: {cult: total}}
+  const elevTot={}; // {yr: {spec: total}}
+  for(let y=0;y<4;y++){
+    vegTot[y]={};
+    CULTURES.forEach(c=>{
+      const key=getVKey(eafId,c.id,y);
+      const d=S.vegData[key]||{};
+      const opRows=rows.filter(r=>r.type==='op');
+      vegTot[y][c.id]=opRows.reduce((s,r)=>{ const rd=d[r.id]||{}; return s+(rd.qty||0)*(rd.pu||0); },0);
+    });
+    elevTot[y]={};
+    ELEVAGES.forEach(e=>{
+      const key=getEKey(eafId,e.id,y);
+      const d=S.elevData[key]||{};
+      const erows=getCEElevRows();
+      elevTot[y][e.id]=erows.reduce((s,r)=>{ const rd=d[r.id]||{}; return s+(rd.qty||0)*(rd.pu||0); },0);
+    });
+  }
+
+  const totalVeg=y=>CULTURES.reduce((s,c)=>s+(vegTot[y][c.id]||0),0);
+  const totalElev=y=>ELEVAGES.reduce((s,e)=>s+(elevTot[y][e.id]||0),0);
+  const totalGen=y=>totalVeg(y)+totalElev(y);
+
+  const seuil=S.seuil||500;
+  const men=y=>eaf.menage[y]||eaf.menage[1]||1;
+
+  let html='';
+
+  // KPI band
+  html+=`<div class="kpi-band">
+    <div class="kpi-box"><div class="kpi-val">${fmtK(totalGen(1))}</div><div class="kpi-lbl">Coût total An 1 (FCFA)</div></div>
+    <div class="kpi-box warn"><div class="kpi-val">${fmtK(totalGen(2))}</div><div class="kpi-lbl">Coût total An 2 (FCFA)</div></div>
+    <div class="kpi-box info"><div class="kpi-val">${eaf.menage[1]||'?'}</div><div class="kpi-lbl">Membres ménage An 1</div></div>
+    <div class="kpi-box"><div class="kpi-val">${CULTURES.filter(c=>vegTot[1][c.id]>0).length}</div><div class="kpi-lbl">Cultures actives</div></div>
+  </div>`;
+
+  // Tableau récapitulatif coûts de production végétale
+  html+=`<div class="resume-card">
+    <h4>🌿 Coût de Production Végétale (FCFA)</h4>
+    <div class="ce-wrap">
+    <table class="res-table">
+      <thead><tr><th>Spéculation</th><th>An 0</th><th>An 1</th><th>An 2</th><th>An 3</th><th>%An1</th></tr></thead>
+      <tbody>`;
+  const tv1=totalVeg(1)||1;
+  CULTURES.forEach(c=>{
+    const vals=[0,1,2,3].map(y=>vegTot[y][c.id]||0);
+    if(vals.some(v=>v>0)){
+      html+=`<tr><td>${c.emoji} ${c.label}</td>${vals.map(v=>`<td>${fmtK(v)}</td>`).join('')}<td>${(vals[1]/tv1*100).toFixed(1)}%</td></tr>`;
+    }
+  });
+  html+=`<tr class="tot"><td><b>TOTAL VÉGÉTAL</b></td>${[0,1,2,3].map(y=>`<td><b>${fmtK(totalVeg(y))}</b></td>`).join('')}<td><b>100%</b></td></tr>`;
+  html+=`</tbody></table></div></div>`;
+
+  // Tableau récapitulatif élevage
+  html+=`<div class="resume-card">
+    <h4>🐄 Coût de Production Animale (FCFA)</h4>
+    <div class="ce-wrap">
+    <table class="res-table">
+      <thead><tr><th>Élevage</th><th>An 0</th><th>An 1</th><th>An 2</th><th>An 3</th><th>%An1</th></tr></thead>
+      <tbody>`;
+  const te1=totalElev(1)||1;
+  ELEVAGES.forEach(e=>{
+    const vals=[0,1,2,3].map(y=>elevTot[y][e.id]||0);
+    if(vals.some(v=>v>0)){
+      html+=`<tr><td>${e.emoji} ${e.label}</td>${vals.map(v=>`<td>${fmtK(v)}</td>`).join('')}<td>${(vals[1]/te1*100).toFixed(1)}%</td></tr>`;
+    }
+  });
+  html+=`<tr class="tot"><td><b>TOTAL ANIMAL</b></td>${[0,1,2,3].map(y=>`<td><b>${fmtK(totalElev(y))}</b></td>`).join('')}<td><b>100%</b></td></tr>`;
+  html+=`</tbody></table></div></div>`;
+
+  // Tableau synthèse générale
+  html+=`<div class="resume-card">
+    <h4>📊 Synthèse Générale – ${eaf.nom}</h4>
+    <div class="ce-wrap">
+    <table class="res-table">
+      <thead><tr><th>Désignation</th><th>An 0</th><th>An 1</th><th>An 2</th><th>An 3</th></tr></thead>
+      <tbody>
+        <tr><td>Coût total végétal</td>${[0,1,2,3].map(y=>`<td>${fmtK(totalVeg(y))}</td>`).join('')}</tr>
+        <tr><td>Coût total animal</td>${[0,1,2,3].map(y=>`<td>${fmtK(totalElev(y))}</td>`).join('')}</tr>
+        <tr class="tot"><td><b>COÛT TOTAL PRODUCTION</b></td>${[0,1,2,3].map(y=>`<td><b>${fmtK(totalGen(y))}</b></td>`).join('')}</tr>
+        <tr class="sub"><td>Membres ménage</td>${[0,1,2,3].map(y=>`<td>${eaf.menage[y]||'–'}</td>`).join('')}</tr>
+        <tr><td>Coût / personne</td>${[0,1,2,3].map(y=>{const m=eaf.menage[y]||0;return `<td>${m>0?fmtK(totalGen(y)/m):'–'}</td>`;}).join('')}</tr>
+      </tbody>
+    </table></div>
+  </div>`;
+
+  // Distribution structurelle An1 (si données)
+  if(totalGen(1)>0){
+    html+=`<div class="resume-card"><h4>🥧 Structure des coûts An 1</h4>`;
+    const items=[
+      ...CULTURES.filter(c=>vegTot[1][c.id]>0).map(c=>({label:c.emoji+' '+c.label,val:vegTot[1][c.id]})),
+      ...ELEVAGES.filter(e=>elevTot[1][e.id]>0).map(e=>({label:e.emoji+' '+e.label,val:elevTot[1][e.id]})),
+    ].sort((a,b)=>b.val-a.val);
+    const maxV=items[0]?.val||1;
+    const colors=['#2d5a20','#3d7a2a','#4e8c38','#7ab648','#b85c38','#d4784f','#3a7fa0','#5ba3c2','#c9a227','#e8be45','#6b47a0','#9a6bc0'];
+    html+=items.map((it,i)=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+        <div style="font-size:11px;color:var(--text-s);width:90px;text-align:right;flex-shrink:0">${it.label}</div>
+        <div style="flex:1;height:18px;background:#eee;border-radius:4px;overflow:hidden">
+          <div style="width:${(it.val/maxV*100).toFixed(1)}%;height:100%;background:${colors[i%colors.length]};border-radius:4px;display:flex;align-items:center;padding-right:5px;justify-content:flex-end">
+            <span style="font-size:10px;font-weight:700;color:#fff">${fmtK(it.val)}</span>
+          </div>
+        </div>
+      </div>`).join('');
+    html+=`</div>`;
+  }
+
+  body.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  EAF CRUD
+// ═══════════════════════════════════════════════════════
+function saveEAF(){
+  const nom=document.getElementById('e-nom').value.trim();
+  if(!nom){ toast('⚠️ Nom de l\'EAF obligatoire'); return; }
+  const agent=document.getElementById('e-agent').value.trim();
+  if(!agent){ toast('⚠️ Nom de l\'animateur obligatoire'); return; }
+  const id=Date.now().toString();
+  S.eafs.push({
+    id, nom,
+    // Animateur
+    agent,
+    telAnim: document.getElementById('e-tel-anim').value.trim(),
+    // Localisation
+    region:  document.getElementById('e-region').value,
+    dept:    document.getElementById('e-dept').value.trim(),
+    commune: document.getElementById('e-commune').value.trim(),
+    village: document.getElementById('e-vill').value.trim(),
+    zone:    document.getElementById('e-zone').value.trim(),
+    // EAF
+    dateR:   document.getElementById('e-date').value,
+    sexe:    document.getElementById('e-sexe').value,
+    age:     +document.getElementById('e-age').value||0,
+    nbPersonnes: +document.getElementById('e-m1').value||0,
+    actifs:  +document.getElementById('e-actifs').value||0,
+    dateAcc: document.getElementById('e-acc').value,
+    prog:    document.getElementById('e-prog').value,
+    // Ménage par an (pour calculs ESLA)
+    menage:[
+      +document.getElementById('e-m0').value||0,
+      +document.getElementById('e-m1b').value||0,
+      +document.getElementById('e-m2').value||0,
+      0
+    ],
+    createdAt: new Date().toISOString()
+  });
+  saveS(); refreshAll(); clearEAF();
+  toast(`✅ EAF "${nom}" enregistrée`);
+  go('eaf');
+}
+
+function clearEAF(){
+  ['e-agent','e-tel-anim','e-dept','e-commune','e-vill','e-zone',
+   'e-nom','e-age','e-m1','e-actifs','e-acc','e-m0','e-m1b','e-m2'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('e-sexe').value='';
+  document.getElementById('e-region').value='Nord';
+  document.getElementById('e-prog').value='PAAD 2021-2024';
+  document.getElementById('e-date').value=new Date().toISOString().split('T')[0];
+}
+
+function deleteEAF(id){
+  if(!confirm('Supprimer cette EAF et toutes ses données ?')) return;
+  S.eafs=S.eafs.filter(e=>e.id!==id);
+  Object.keys(S.vegData).filter(k=>k.startsWith(id+'|')).forEach(k=>delete S.vegData[k]);
+  Object.keys(S.elevData).filter(k=>k.startsWith(id+'|')).forEach(k=>delete S.elevData[k]);
+  saveS(); refreshAll(); toast('🗑 EAF supprimée');
+}
+
+// ═══════════════════════════════════════════════════════
+//  REFRESH UI
+// ═══════════════════════════════════════════════════════
+function refreshAll(){ refreshDash(); refreshSelects(); renderEAFList(); updatePInfo(); }
+
+function refreshDash(){
+  document.getElementById('dEAF').textContent=S.eafs.length;
+  const vcount=Object.keys(S.vegData).length;
+  const ecount=Object.keys(S.elevData).length;
+  document.getElementById('dVeg').textContent=vcount;
+  document.getElementById('dElev').textContent=ecount;
+  if(S.agent.nom) document.getElementById('hName').textContent=`Bonjour, ${S.agent.nom} 👋`;
+
+  const recentEl=document.getElementById('dash-recent');
+  if(!S.eafs.length){ recentEl.innerHTML=''; return; }
+  const recent=[...S.eafs].reverse().slice(0,3);
+  recentEl.innerHTML=`<div class="info-block-title" style="margin-top:4px">EAF récentes</div>`+
+    recent.map(e=>{
+      const sexeIcon=e.sexe==='F'?'👩':'👨';
+      const vKeys=Object.keys(S.vegData).filter(k=>k.startsWith(e.id+'|')).length;
+      const eKeys=Object.keys(S.elevData).filter(k=>k.startsWith(e.id+'|')).length;
+      return `<div style="background:var(--card);border-radius:11px;padding:11px 13px;margin-bottom:7px;box-shadow:0 1px 7px var(--shadow);display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="go('eaf')">
+        <div>
+          <div style="font-weight:700;font-size:13px">${sexeIcon} ${e.nom}</div>
+          <div style="font-size:11px;color:var(--text-s);margin-top:2px">📍 ${e.village||'–'} · ${e.region||''} · 🗓 ${e.dateR||'–'}</div>
+          <div style="font-size:11px;color:var(--text-s)">👥 ${e.nbPersonnes||0} pers · ⚒️ ${e.actifs||0} actifs</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:10px;color:var(--earth-m);font-weight:600">${vKeys} vég. · ${eKeys} élev.</div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function refreshSelects(){
+  const opts='<option value="">-- Sélectionner --</option>'+S.eafs.map(e=>`<option value="${e.id}">${e.nom} – ${e.village||'?'}</option>`).join('');
+  ['v-eaf','el-eaf','r-eaf'].forEach(id=>{ const el=document.getElementById(id); if(el){ const cur=el.value; el.innerHTML=opts; if(cur) el.value=cur; } });
+}
+
+function renderEAFList(){
+  const wrap=document.getElementById('eaf-list-wrap');
+  if(!S.eafs.length){
+    wrap.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-s);font-size:13px">Aucune EAF enregistrée.<br><span style="font-size:12px">Remplissez le formulaire dans l\'onglet <b>Accueil</b></span></div>';
+    return;
+  }
+  wrap.innerHTML=S.eafs.map(e=>{
+    const sexeIcon=e.sexe==='F'?'👩':'👨';
+    const vKeys=Object.keys(S.vegData).filter(k=>k.startsWith(e.id+'|')).length;
+    const eKeys=Object.keys(S.elevData).filter(k=>k.startsWith(e.id+'|')).length;
+    return `
+    <div style="background:var(--card);border-radius:13px;padding:13px 14px;margin-bottom:9px;box-shadow:0 1px 8px var(--shadow)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:14px;color:var(--text)">${sexeIcon} ${e.nom}</div>
+          <div style="font-size:11px;color:var(--text-s);margin-top:3px;line-height:1.7">
+            📍 ${[e.village,e.commune,e.dept,e.region].filter(Boolean).join(' · ')}<br>
+            👤 Animateur : ${e.agent||'–'} ${e.telAnim?'· 📞 '+e.telAnim:''}<br>
+            🗓 ${e.dateR||'–'} · Acc. depuis : ${e.dateAcc||'–'}<br>
+            👥 ${e.nbPersonnes||0} pers. · ⚒️ ${e.actifs||0} actifs · ${e.age?e.age+' ans':'âge ?'} · ${e.prog||''}
+          </div>
+        </div>
+        <button onclick="deleteEAF('${e.id}')" style="background:none;border:none;cursor:pointer;font-size:18px;color:#ccc;padding:4px;flex-shrink:0">🗑</button>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:9px">
+        <span style="font-size:10.5px;background:#e8f5e9;color:#2e7d32;padding:3px 9px;border-radius:8px;font-weight:600">🌿 ${vKeys} comptes végétaux</span>
+        <span style="font-size:10.5px;background:#fff3e0;color:#e65100;padding:3px 9px;border-radius:8px;font-weight:600">🐄 ${eKeys} comptes élevage</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  PARAMS
+// ═══════════════════════════════════════════════════════
+function saveParams(){
+  S.agent.nom=document.getElementById('p-nom').value.trim();
+  S.agent.zone=document.getElementById('p-zone').value.trim();
+  S.seuil=+document.getElementById('p-seuil').value||500;
+  saveS(); refreshDash(); toast('✅ Paramètres enregistrés');
+}
+
+function restoreParams(){
+  document.getElementById('p-nom').value=S.agent.nom||'';
+  document.getElementById('p-zone').value=S.agent.zone||'';
+  document.getElementById('p-seuil').value=S.seuil||500;
+}
+
+function updatePInfo(){
+  const raw=localStorage.getItem(DB)||'';
+  const kb=(raw.length*2/1024).toFixed(1);
+  document.getElementById('p-info').textContent=`Stockage : ~${kb} KB · ${S.eafs.length} EAF · ${Object.keys(S.vegData).length} comptes végétaux · ${Object.keys(S.elevData).length} comptes élevage`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  SAVE ALL
+// ═══════════════════════════════════════════════════════
+function saveAll(){ saveS(); toast('💾 Données sauvegardées'); }
+
+// ═══════════════════════════════════════════════════════
+//  EXPORT
+// ═══════════════════════════════════════════════════════
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`esla_eeds_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
+  toast('📥 JSON exporté');
+}
+
+function exportCSV(){
+  const rows=[['EAF','Village','Programme','Culture/Élevage','Année','Opération','Qté','PU','Coût Total']];
+  const vegRows=getCEVegRows().filter(r=>r.type==='op');
+  S.eafs.forEach(e=>{
+    CULTURES.forEach(c=>{
+      for(let y=0;y<4;y++){
+        const key=getVKey(e.id,c.id,y);
+        const d=S.vegData[key]||{};
+        vegRows.forEach(r=>{
+          const rd=d[r.id]||{};
+          if(rd.qty||rd.pu) rows.push([e.nom,e.village||'',e.prog||'',c.label,`An${y}`,r.label,rd.qty||0,rd.pu||0,(rd.qty||0)*(rd.pu||0)]);
+        });
+      }
+    });
+    const elevRows=getCEElevRows();
+    ELEVAGES.forEach(spec=>{
+      for(let y=0;y<4;y++){
+        const key=getEKey(e.id,spec.id,y);
+        const d=S.elevData[key]||{};
+        elevRows.forEach(r=>{
+          const rd=d[r.id]||{};
+          if(rd.qty||rd.pu) rows.push([e.nom,e.village||'',e.prog||'',spec.label,`An${y}`,r.label,rd.qty||0,rd.pu||0,(rd.qty||0)*(rd.pu||0)]);
+        });
+      }
+    });
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=`esla_eeds_${new Date().toISOString().split('T')[0]}.csv`; a.click(); URL.revokeObjectURL(url);
+  toast('📊 CSV exporté');
+}
+
+function clearAll(){
+  if(!confirm('⚠️ Supprimer TOUTES les données ?')) return;
+  S={eafs:[],vegData:{},elevData:{},commData:{},arData:{},gestData:{},agent:{nom:'',zone:''},seuil:500};
+  saveS(); refreshAll(); toast('🗑 Données effacées');
+}
+
+// ═══════════════════════════════════════════════════════
+//  COMMERCIALISATION
+// ═══════════════════════════════════════════════════════
+let curCommEAF='', curCmVyr=0, curCmEyr=0;
+
+function onCommEAFChange(){ curCommEAF=document.getElementById('cm-eaf').value; renderCommVeg(); renderCommElev(); }
+function setCmVyr(el){ document.querySelectorAll('#cm-vyr .yr-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); curCmVyr=+el.dataset.y; renderCommVeg(); }
+function setCmEyr(el){ document.querySelectorAll('#cm-eyr .yr-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); curCmEyr=+el.dataset.y; renderCommElev(); }
+
+function getCommVKey(eaf,cult,yr){ return `cv|${eaf}|${cult}|yr${yr}`; }
+function getCommEKey(eaf,spec,yr){ return `ce|${eaf}|${spec}|yr${yr}`; }
+
+function renderCommVeg(){
+  const tbody=document.getElementById('cm-veg-body');
+  if(!tbody) return;
+  let html='';
+  CULTURES.forEach(c=>{
+    const key=getCommVKey(curCommEAF,c.id,curCmVyr);
+    const d=(S.commData&&S.commData[key])||{};
+    const qty=d.qty||0, conso=d.conso||0, pu=d.pu||0;
+    const vendu=Math.max(0,qty-conso);
+    html+=`<tr>
+      <td class="op-name">${c.emoji} ${c.label}</td>
+      <td><input type="number" class="cm-inp" id="cmv-${c.id}-qty" value="${qty||''}" min="0" step="any" placeholder="0" oninput="calcCommVeg()"></td>
+      <td><input type="number" class="cm-inp" id="cmv-${c.id}-conso" value="${conso||''}" min="0" step="any" placeholder="0" oninput="calcCommVeg()"></td>
+      <td><input type="number" class="cm-inp" id="cmv-${c.id}-vendu" value="${d.venduManual!=null?d.venduManual:vendu||''}" min="0" step="any" placeholder="auto" oninput="calcCommVeg()"></td>
+      <td><input type="number" class="cm-inp" id="cmv-${c.id}-pu" value="${pu||''}" min="0" step="any" placeholder="0" oninput="calcCommVeg()"></td>
+      <td class="computed" id="cmv-${c.id}-mconso">0</td>
+      <td class="computed" id="cmv-${c.id}-mvendu">0</td>
+      <td class="computed" id="cmv-${c.id}-mprod">0</td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  calcCommVeg();
+}
+
+function calcCommVeg(){
+  let totConso=0,totVendu=0,totProd=0;
+  CULTURES.forEach(c=>{
+    const qty=+document.getElementById(`cmv-${c.id}-qty`)?.value||0;
+    const conso=+document.getElementById(`cmv-${c.id}-conso`)?.value||0;
+    const venduEl=document.getElementById(`cmv-${c.id}-vendu`);
+    const vendu=venduEl?.value!==''?+venduEl.value:Math.max(0,qty-conso);
+    const pu=+document.getElementById(`cmv-${c.id}-pu`)?.value||0;
+    const mc=conso*pu, mv=vendu*pu, mp=qty*pu;
+    totConso+=mc; totVendu+=mv; totProd+=mp;
+    const mcEl=document.getElementById(`cmv-${c.id}-mconso`); if(mcEl) mcEl.textContent=fmt(mc);
+    const mvEl=document.getElementById(`cmv-${c.id}-mvendu`); if(mvEl) mvEl.textContent=fmt(mv);
+    const mpEl=document.getElementById(`cmv-${c.id}-mprod`);  if(mpEl) mpEl.textContent=fmt(mp);
+  });
+  const tc=document.getElementById('cm-veg-tot-conso'); if(tc) tc.textContent=fmt(totConso)+' FCFA';
+  const tv=document.getElementById('cm-veg-tot-vendu'); if(tv) tv.textContent=fmt(totVendu)+' FCFA';
+  const tp=document.getElementById('cm-veg-tot-prod');  if(tp) tp.textContent=fmt(totProd)+' FCFA';
+  buildResVeg();
+}
+
+function renderCommElev(){
+  const tbody=document.getElementById('cm-elev-body');
+  if(!tbody) return;
+  let html='';
+  ELEVAGES.forEach(e=>{
+    const key=getCommEKey(curCommEAF,e.id,curCmEyr);
+    const d=(S.commData&&S.commData[key])||{};
+    const qty=d.qty||0, conso=d.conso||0, pu=d.pu||0;
+    const vendu=Math.max(0,qty-conso);
+    html+=`<tr>
+      <td class="op-name">${e.emoji} ${e.label}</td>
+      <td><input type="number" class="cm-inp" id="cme-${e.id}-qty" value="${qty||''}" min="0" step="any" placeholder="0" oninput="calcCommElev()"></td>
+      <td><input type="number" class="cm-inp" id="cme-${e.id}-conso" value="${conso||''}" min="0" step="any" placeholder="0" oninput="calcCommElev()"></td>
+      <td><input type="number" class="cm-inp" id="cme-${e.id}-vendu" value="${d.venduManual!=null?d.venduManual:vendu||''}" min="0" step="any" placeholder="auto" oninput="calcCommElev()"></td>
+      <td><input type="number" class="cm-inp" id="cme-${e.id}-pu" value="${pu||''}" min="0" step="any" placeholder="0" oninput="calcCommElev()"></td>
+      <td class="computed" id="cme-${e.id}-mconso">0</td>
+      <td class="computed" id="cme-${e.id}-mvendu">0</td>
+      <td class="computed" id="cme-${e.id}-mprod">0</td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  calcCommElev();
+}
+
+function calcCommElev(){
+  let totConso=0,totVendu=0,totProd=0;
+  ELEVAGES.forEach(e=>{
+    const qty=+document.getElementById(`cme-${e.id}-qty`)?.value||0;
+    const conso=+document.getElementById(`cme-${e.id}-conso`)?.value||0;
+    const venduEl=document.getElementById(`cme-${e.id}-vendu`);
+    const vendu=venduEl?.value!==''?+venduEl.value:Math.max(0,qty-conso);
+    const pu=+document.getElementById(`cme-${e.id}-pu`)?.value||0;
+    const mc=conso*pu, mv=vendu*pu, mp=qty*pu;
+    totConso+=mc; totVendu+=mv; totProd+=mp;
+    const mcEl=document.getElementById(`cme-${e.id}-mconso`); if(mcEl) mcEl.textContent=fmt(mc);
+    const mvEl=document.getElementById(`cme-${e.id}-mvendu`); if(mvEl) mvEl.textContent=fmt(mv);
+    const mpEl=document.getElementById(`cme-${e.id}-mprod`);  if(mpEl) mpEl.textContent=fmt(mp);
+  });
+  const tc=document.getElementById('cm-elev-tot-conso'); if(tc) tc.textContent=fmt(totConso)+' FCFA';
+  const tv=document.getElementById('cm-elev-tot-vendu'); if(tv) tv.textContent=fmt(totVendu)+' FCFA';
+  const tp=document.getElementById('cm-elev-tot-prod');  if(tp) tp.textContent=fmt(totProd)+' FCFA';
+  buildResElev();
+}
+
+// Résultat de production végétale : pour chaque culture × 4 années
+// Coût de prod (from vegData), Revenu total (=Montant produit commerz), Profit net, Reste
+function buildResVeg(){
+  const tbody=document.getElementById('cm-res-veg-body');
+  const tfoot=document.getElementById('cm-res-veg-tot');
+  if(!tbody||!tfoot) return;
+  const opRows=getCEVegRows().filter(r=>r.type==='op');
+  let html=''; const totals=Array(16).fill(0);
+  CULTURES.forEach(c=>{
+    const row=[`<td class="op-name">${c.emoji} ${c.label}</td>`];
+    for(let y=0;y<4;y++){
+      // Coût de production (from vegData)
+      const vKey=getVKey(curCommEAF,c.id,y);
+      const vd=S.vegData[vKey]||{};
+      const cout=opRows.reduce((s,r)=>{const rd=vd[r.id]||{};return s+(rd.qty||0)*(rd.pu||0);},0);
+      // Revenu total = Montant produit (qty * pu) from commData
+      const cKey=getCommVKey(curCommEAF,c.id,y);
+      const cd=(S.commData&&S.commData[cKey])||{};
+      const revenu=(cd.qty||0)*(cd.pu||0);
+      const profit=revenu-cout;
+      // Reste = Montant vendu (vendu * pu)
+      const venduQty=cd.venduManual!=null?cd.venduManual:Math.max(0,(cd.qty||0)-(cd.conso||0));
+      const reste=revenu-(cd.conso||0)*(cd.pu||0)-venduQty*(cd.pu||0);
+      const base=y*4;
+      totals[base]+=cout; totals[base+1]+=revenu; totals[base+2]+=profit; totals[base+3]+=reste;
+      const pColor=(v)=>v>0?'color:var(--green)':v<0?'color:var(--red)':'';
+      row.push(`<td class="computed">${fmt(cout)}</td><td class="computed" style="${pColor(revenu)}">${fmt(revenu)}</td><td class="computed" style="${pColor(profit)}">${fmt(profit)}</td><td class="computed" style="${pColor(reste)}">${fmt(reste)}</td>`);
+    }
+    html+=`<tr>${row.join('')}</tr>`;
+  });
+  tbody.innerHTML=html;
+  const pColor=(v)=>v>0?'color:var(--green)':v<0?'color:var(--red)':'';
+  tfoot.innerHTML=`<td><b>TOTAL</b></td>`+Array.from({length:4},(_,y)=>{
+    const b=y*4;
+    return `<td class="computed"><b>${fmt(totals[b])}</b></td><td class="computed" style="${pColor(totals[b+1])}"><b>${fmt(totals[b+1])}</b></td><td class="computed" style="${pColor(totals[b+2])}"><b>${fmt(totals[b+2])}</b></td><td class="computed" style="${pColor(totals[b+3])}"><b>${fmt(totals[b+3])}</b></td>`;
+  }).join('');
+}
+
+function buildResElev(){
+  const tbody=document.getElementById('cm-res-elev-body');
+  const tfoot=document.getElementById('cm-res-elev-tot');
+  if(!tbody||!tfoot) return;
+  const elevOpRows=getCEElevRows();
+  let html=''; const totals=Array(16).fill(0);
+  ELEVAGES.forEach(e=>{
+    const row=[`<td class="op-name">${e.emoji} ${e.label}</td>`];
+    for(let y=0;y<4;y++){
+      const eKey=getEKey(curCommEAF,e.id,y);
+      const ed=S.elevData[eKey]||{};
+      const cout=elevOpRows.reduce((s,r)=>{const rd=ed[r.id]||{};return s+(rd.qty||0)*(rd.pu||0);},0);
+      const cKey=getCommEKey(curCommEAF,e.id,y);
+      const cd=(S.commData&&S.commData[cKey])||{};
+      const revenu=(cd.qty||0)*(cd.pu||0);
+      const profit=revenu-cout;
+      const venduQty=cd.venduManual!=null?cd.venduManual:Math.max(0,(cd.qty||0)-(cd.conso||0));
+      const reste=revenu-(cd.conso||0)*(cd.pu||0)-venduQty*(cd.pu||0);
+      const base=y*4;
+      totals[base]+=cout; totals[base+1]+=revenu; totals[base+2]+=profit; totals[base+3]+=reste;
+      const pColor=(v)=>v>0?'color:var(--green)':v<0?'color:var(--red)':'';
+      row.push(`<td class="computed">${fmt(cout)}</td><td class="computed" style="${pColor(revenu)}">${fmt(revenu)}</td><td class="computed" style="${pColor(profit)}">${fmt(profit)}</td><td class="computed" style="${pColor(reste)}">${fmt(reste)}</td>`);
+    }
+    html+=`<tr>${row.join('')}</tr>`;
+  });
+  tbody.innerHTML=html;
+  const pColor=(v)=>v>0?'color:var(--green)':v<0?'color:var(--red)':'';
+  tfoot.innerHTML=`<td><b>TOTAL</b></td>`+Array.from({length:4},(_,y)=>{
+    const b=y*4;
+    return `<td class="computed"><b>${fmt(totals[b])}</b></td><td class="computed" style="${pColor(totals[b+1])}"><b>${fmt(totals[b+1])}</b></td><td class="computed" style="${pColor(totals[b+2])}"><b>${fmt(totals[b+2])}</b></td><td class="computed" style="${pColor(totals[b+3])}"><b>${fmt(totals[b+3])}</b></td>`;
+  }).join('');
+}
+
+function saveComm(){
+  if(!curCommEAF){ toast('⚠️ Sélectionnez une EAF'); return; }
+  if(!S.commData) S.commData={};
+  // Save veg
+  CULTURES.forEach(c=>{
+    const key=getCommVKey(curCommEAF,c.id,curCmVyr);
+    const venduEl=document.getElementById(`cmv-${c.id}-vendu`);
+    S.commData[key]={
+      qty:+document.getElementById(`cmv-${c.id}-qty`)?.value||0,
+      conso:+document.getElementById(`cmv-${c.id}-conso`)?.value||0,
+      venduManual:venduEl?.value!==''?+venduEl.value:null,
+      pu:+document.getElementById(`cmv-${c.id}-pu`)?.value||0
+    };
+  });
+  // Save elev
+  ELEVAGES.forEach(e=>{
+    const key=getCommEKey(curCommEAF,e.id,curCmEyr);
+    const venduEl=document.getElementById(`cme-${e.id}-vendu`);
+    S.commData[key]={
+      qty:+document.getElementById(`cme-${e.id}-qty`)?.value||0,
+      conso:+document.getElementById(`cme-${e.id}-conso`)?.value||0,
+      venduManual:venduEl?.value!==''?+venduEl.value:null,
+      pu:+document.getElementById(`cme-${e.id}-pu`)?.value||0
+    };
+  });
+  saveS(); toast('✅ Commercialisation sauvegardée');
+}
+
+function clearComm(){
+  CULTURES.forEach(c=>['qty','conso','vendu','pu'].forEach(f=>{const el=document.getElementById(`cmv-${c.id}-${f}`);if(el)el.value='';}));
+  ELEVAGES.forEach(e=>['qty','conso','vendu','pu'].forEach(f=>{const el=document.getElementById(`cme-${e.id}-${f}`);if(el)el.value='';}));
+  calcCommVeg(); calcCommElev();
+}
+
+// ═══════════════════════════════════════════════════════
+//  AUTRES REVENUS
+// ═══════════════════════════════════════════════════════
+const AR_FIXED_ROWS=[
+  "Main d'œuvre payée hors EAF",
+  "Location/bail de propriété",
+  "Colportage/épicerie",
+  "Petit commerce de produits divers",
+  "Revenu provenant de la Coopérative d'adhésion",
+  "Dons reçus des relations",
+  "Dot de la fille",
+  "Autres sources de revenus"
+];
+let curAREAF='';
+
+function onARChange(){ curAREAF=document.getElementById('ar-eaf').value; renderAR(); }
+
+function getARKey(eaf){ return `ar|${eaf}`; }
+
+function renderAR(){
+  const key=getARKey(curAREAF);
+  const saved=(S.arData&&S.arData[key])||{rows:AR_FIXED_ROWS.map(l=>({label:l,an0:0,per0:'',an1:0,per1:'',an2:0,per2:'',an3:0,per3:''}))};
+  const tbody=document.getElementById('ar-body');
+  if(!tbody) return;
+  let html='';
+  saved.rows.forEach((r,i)=>{
+    html+=`<tr>
+      <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:4px 6px;font-size:11.5px;font-family:'DM Sans',sans-serif" id="ar-lbl-${i}" value="${r.label||''}" placeholder="Source de revenu"></td>
+      <td><input type="number" class="ge-input" id="ar-an0-${i}" value="${r.an0||''}" placeholder="0" oninput="calcAR()"></td>
+      <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per0-${i}" value="${r.per0||''}" placeholder="Jan-Mars"></td>
+      <td><input type="number" class="ge-input" id="ar-an1-${i}" value="${r.an1||''}" placeholder="0" oninput="calcAR()"></td>
+      <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per1-${i}" value="${r.per1||''}" placeholder=""></td>
+      <td><input type="number" class="ge-input" id="ar-an2-${i}" value="${r.an2||''}" placeholder="0" oninput="calcAR()"></td>
+      <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per2-${i}" value="${r.per2||''}" placeholder=""></td>
+      <td><input type="number" class="ge-input" id="ar-an3-${i}" value="${r.an3||''}" placeholder="0" oninput="calcAR()"></td>
+      <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per3-${i}" value="${r.per3||''}" placeholder=""></td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  calcAR();
+}
+
+function getARRowCount(){ return document.getElementById('ar-body')?.querySelectorAll('tr').length||0; }
+
+function calcAR(){
+  const n=getARRowCount();
+  let tot=[0,0,0,0];
+  for(let i=0;i<n;i++){
+    for(let y=0;y<4;y++){
+      tot[y]+=+document.getElementById(`ar-an${y}-${i}`)?.value||0;
+    }
+  }
+  for(let y=0;y<4;y++){
+    const el=document.getElementById(`ar-tot-${y}`);
+    if(el) el.textContent=fmt(tot[y])+' FCFA';
+  }
+}
+
+function addARRow(){
+  const tbody=document.getElementById('ar-body');
+  if(!tbody) return;
+  const i=tbody.querySelectorAll('tr').length;
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:4px 6px;font-size:11.5px;font-family:'DM Sans',sans-serif" id="ar-lbl-${i}" placeholder="Nouvelle source"></td>
+    <td><input type="number" class="ge-input" id="ar-an0-${i}" placeholder="0" oninput="calcAR()"></td>
+    <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per0-${i}" placeholder=""></td>
+    <td><input type="number" class="ge-input" id="ar-an1-${i}" placeholder="0" oninput="calcAR()"></td>
+    <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per1-${i}" placeholder=""></td>
+    <td><input type="number" class="ge-input" id="ar-an2-${i}" placeholder="0" oninput="calcAR()"></td>
+    <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per2-${i}" placeholder=""></td>
+    <td><input type="number" class="ge-input" id="ar-an3-${i}" placeholder="0" oninput="calcAR()"></td>
+    <td><input type="text" style="width:100%;border:1px solid #ddd;border-radius:5px;padding:3px 5px;font-size:11px;font-family:'DM Sans',sans-serif" id="ar-per3-${i}" placeholder=""></td>`;
+  tbody.appendChild(tr); calcAR();
+}
+
+function saveAR(){
+  if(!curAREAF){ toast('⚠️ Sélectionnez une EAF'); return; }
+  if(!S.arData) S.arData={};
+  const n=getARRowCount();
+  const rows=[];
+  for(let i=0;i<n;i++){
+    rows.push({
+      label:document.getElementById(`ar-lbl-${i}`)?.value||'',
+      an0:+document.getElementById(`ar-an0-${i}`)?.value||0, per0:document.getElementById(`ar-per0-${i}`)?.value||'',
+      an1:+document.getElementById(`ar-an1-${i}`)?.value||0, per1:document.getElementById(`ar-per1-${i}`)?.value||'',
+      an2:+document.getElementById(`ar-an2-${i}`)?.value||0, per2:document.getElementById(`ar-per2-${i}`)?.value||'',
+      an3:+document.getElementById(`ar-an3-${i}`)?.value||0, per3:document.getElementById(`ar-per3-${i}`)?.value||''
+    });
+  }
+  S.arData[getARKey(curAREAF)]={rows};
+  saveS(); toast('✅ Autres revenus sauvegardés');
+}
+
+function clearAR(){ renderAR(); }
+
+function getARTotal(eaf, yr){
+  const key=getARKey(eaf);
+  const saved=(S.arData&&S.arData[key]);
+  if(!saved) return 0;
+  return saved.rows.reduce((s,r)=>s+(r[`an${yr}`]||0),0);
+}
+
+// ═══════════════════════════════════════════════════════
+//  GESTION
+// ═══════════════════════════════════════════════════════
+let curGEEAF='';
+function onGestionChange(){ curGEEAF=document.getElementById('ge-eaf').value; loadGestion(); calcGestion(); }
+
+function getGestKey(eaf){ return `ge|${eaf}`; }
+
+function getVegTotalProfit(eaf, yr){
+  // Profit net végétal = Revenu total - Coût de production (tous cultures)
+  const opRows=getCEVegRows().filter(r=>r.type==='op');
+  let profit=0;
+  CULTURES.forEach(c=>{
+    const vKey=getVKey(eaf,c.id,yr);
+    const vd=S.vegData[vKey]||{};
+    const cout=opRows.reduce((s,r)=>{const rd=vd[r.id]||{};return s+(rd.qty||0)*(rd.pu||0);},0);
+    const cKey=getCommVKey(eaf,c.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    const revenu=(cd.qty||0)*(cd.pu||0);
+    profit+=revenu-cout;
+  });
+  return profit;
+}
+
+function getElevTotalProfit(eaf, yr){
+  const elevOpRows=getCEElevRows();
+  let profit=0;
+  ELEVAGES.forEach(e=>{
+    const eKey=getEKey(eaf,e.id,yr);
+    const ed=S.elevData[eKey]||{};
+    const cout=elevOpRows.reduce((s,r)=>{const rd=ed[r.id]||{};return s+(rd.qty||0)*(rd.pu||0);},0);
+    const cKey=getCommEKey(eaf,e.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    const revenu=(cd.qty||0)*(cd.pu||0);
+    profit+=revenu-cout;
+  });
+  return profit;
+}
+
+function getCommConsoTotal(eaf, yr){
+  // Total valeurs consommées vég + anim
+  let tot=0;
+  CULTURES.forEach(c=>{
+    const cKey=getCommVKey(eaf,c.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    tot+=(cd.conso||0)*(cd.pu||0);
+  });
+  ELEVAGES.forEach(e=>{
+    const cKey=getCommEKey(eaf,e.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    tot+=(cd.conso||0)*(cd.pu||0);
+  });
+  return tot;
+}
+
+function getCommResteTotal(eaf, yr){
+  // Reste (non consommé ni vendu) = Montant produit - Montant consommé - Montant vendu
+  let tot=0;
+  CULTURES.forEach(c=>{
+    const cKey=getCommVKey(eaf,c.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    const qty=cd.qty||0, pu=cd.pu||0, conso=cd.conso||0;
+    const vendu=cd.venduManual!=null?cd.venduManual:Math.max(0,qty-conso);
+    tot+=qty*pu - conso*pu - vendu*pu;
+  });
+  ELEVAGES.forEach(e=>{
+    const cKey=getCommEKey(eaf,e.id,yr);
+    const cd=(S.commData&&S.commData[cKey])||{};
+    const qty=cd.qty||0, pu=cd.pu||0, conso=cd.conso||0;
+    const vendu=cd.venduManual!=null?cd.venduManual:Math.max(0,qty-conso);
+    tot+=qty*pu - conso*pu - vendu*pu;
+  });
+  return tot;
+}
+
+function loadGestion(){
+  if(!curGEEAF) return;
+  const key=getGestKey(curGEEAF);
+  const d=(S.gestData&&S.gestData[key])||{};
+  const GE_FIELDS=['cop-g','bcw-g','silc-g','cop-p','bcw-p','silc-p','reinv','scol','sante','equip','impo','autre','voy','loisir','hab'];
+  GE_FIELDS.forEach(f=>{
+    for(let y=0;y<4;y++){
+      const el=document.getElementById(`ge-${f}${y}`);
+      if(el) el.value=d[`${f}${y}`]||'';
+    }
+  });
+  // Observations
+  ['obs-alim','obs-sem','obs-mal','obs-scol','note'].forEach(k=>{
+    const el=document.getElementById(`ge-${k}`); if(el) el.value=d[k]||'';
+  });
+}
+
+function calcGestion(){
+  const eaf=curGEEAF;
+  for(let y=0;y<4;y++){
+    // From Commercialisation (auto-computed)
+    const bnv=getVegTotalProfit(eaf,y);
+    const bna=getElevTotalProfit(eaf,y);
+    const t1=bnv+bna;
+    document.getElementById(`ge-bnv${y}`).textContent=fmt(bnv);
+    document.getElementById(`ge-bna${y}`).textContent=fmt(bna);
+    document.getElementById(`ge-t1-${y}`).textContent=fmt(t1);
+    // Org paysannes
+    const copG=+document.getElementById(`ge-cop-g${y}`)?.value||0;
+    const bcwG=+document.getElementById(`ge-bcw-g${y}`)?.value||0;
+    const silcG=+document.getElementById(`ge-silc-g${y}`)?.value||0;
+    const t2=copG+bcwG+silcG;
+    document.getElementById(`ge-t2-${y}`).textContent=fmt(t2);
+    const copP=+document.getElementById(`ge-cop-p${y}`)?.value||0;
+    const bcwP=+document.getElementById(`ge-bcw-p${y}`)?.value||0;
+    const silcP=+document.getElementById(`ge-silc-p${y}`)?.value||0;
+    const t3=copP+bcwP+silcP;
+    document.getElementById(`ge-t3-${y}`).textContent=fmt(t3);
+    const reinv=+document.getElementById(`ge-reinv${y}`)?.value||0;
+    // Autres revenus (from arData)
+    const arTot=getARTotal(eaf,y);
+    document.getElementById(`ge-ar${y}`).textContent=fmt(arTot);
+    // Bénéfice Total Familial = T1 + T2 - T3 - Réinv + Autres revenus
+    const btf=t1+t2-t3-reinv+arTot;
+    const btfEl=document.getElementById(`ge-btf${y}`);
+    if(btfEl){ btfEl.textContent=fmt(btf)+' FCFA'; btfEl.style.color=btf>=0?'var(--green)':'var(--red)'; }
+    // Consommation
+    const conso=getCommConsoTotal(eaf,y);
+    document.getElementById(`ge-conso${y}`).textContent=fmt(conso);
+    // Charges
+    const scol=+document.getElementById(`ge-scol${y}`)?.value||0;
+    const sante=+document.getElementById(`ge-sante${y}`)?.value||0;
+    const equip=+document.getElementById(`ge-equip${y}`)?.value||0;
+    const impo=+document.getElementById(`ge-impo${y}`)?.value||0;
+    const autre=+document.getElementById(`ge-autre${y}`)?.value||0;
+    const voy=+document.getElementById(`ge-voy${y}`)?.value||0;
+    const loisir=+document.getElementById(`ge-loisir${y}`)?.value||0;
+    const hab=+document.getElementById(`ge-hab${y}`)?.value||0;
+    const charge=conso+scol+sante+equip+impo+autre+voy+loisir+hab;
+    document.getElementById(`ge-charge${y}`).textContent=fmt(charge);
+    // Épargne = BTF - Charge + Reste non vendu/consommé
+    const reste=getCommResteTotal(eaf,y);
+    const epargne=btf-charge+reste;
+    const epEl=document.getElementById(`ge-epargne${y}`);
+    if(epEl){ epEl.textContent=fmt(epargne)+' FCFA'; epEl.style.color=epargne>=0?'var(--green)':'var(--red)'; }
+    // Seuil de durabilité
+    const eafObj=S.eafs.find(e=>e.id===eaf);
+    const men=eafObj?(eafObj.menage[y]||eafObj.nbPersonnes||0):0;
+    const seuil=S.seuil||500;
+    const rppa=men>0?btf/men:0;
+    const rppj=rppa/365;
+    document.getElementById(`seuil-btf${y}`).textContent=fmt(btf)+' FCFA';
+    document.getElementById(`seuil-men${y}`).textContent=men||'–';
+    document.getElementById(`seuil-rppa${y}`).textContent=men>0?fmt(rppa)+' FCFA':'–';
+    document.getElementById(`seuil-rppj${y}`).textContent=men>0?fmt(rppj)+' FCFA':'–';
+    document.getElementById(`seuil-val${y}`).textContent=seuil+' FCFA';
+    const evEl=document.getElementById(`seuil-ev${y}`);
+    if(men>0){
+      const ok=rppj>=seuil;
+      evEl.innerHTML=ok?`<span class="badge badge-g">✅ DURABLE</span>`:`<span class="badge badge-r">⚠️ Non durable</span>`;
+    } else { evEl.textContent='–'; }
+  }
+}
+
+function saveGestion(){
+  if(!curGEEAF){ toast('⚠️ Sélectionnez une EAF'); return; }
+  if(!S.gestData) S.gestData={};
+  const d={};
+  const GE_FIELDS=['cop-g','bcw-g','silc-g','cop-p','bcw-p','silc-p','reinv','scol','sante','equip','impo','autre','voy','loisir','hab'];
+  GE_FIELDS.forEach(f=>{
+    for(let y=0;y<4;y++) d[`${f}${y}`]=+document.getElementById(`ge-${f}${y}`)?.value||0;
+  });
+  ['obs-alim','obs-sem','obs-mal','obs-scol','note'].forEach(k=>{
+    const el=document.getElementById(`ge-${k}`); if(el) d[k]=el.value||'';
+  });
+  S.gestData[getGestKey(curGEEAF)]=d;
+  saveS(); toast('✅ Gestion sauvegardée');
+}
+
+function clearGestion(){
+  const GE_FIELDS=['cop-g','bcw-g','silc-g','cop-p','bcw-p','silc-p','reinv','scol','sante','equip','impo','autre','voy','loisir','hab'];
+  GE_FIELDS.forEach(f=>{ for(let y=0;y<4;y++){const el=document.getElementById(`ge-${f}${y}`);if(el)el.value='';} });
+  calcGestion();
+}
+
+// Patch refreshSelects to include new dropdowns
+const _origRefreshSelects=refreshSelects;
+function refreshSelects(){
+  _origRefreshSelects();
+  const opts='<option value="">-- Sélectionner --</option>'+S.eafs.map(e=>`<option value="${e.id}">${e.nom} – ${e.village||'?'}</option>`).join('');
+  ['cm-eaf','ar-eaf','ge-eaf'].forEach(id=>{ const el=document.getElementById(id); if(el){ const cur=el.value; el.innerHTML=opts; if(cur) el.value=cur; } });
+}
+
+// Patch go() to trigger renders on section entry
+const _origGo=go;
+function go(id){
+  _origGo(id);
+  if(id==='comm'){ refreshSelects(); renderCommVeg(); renderCommElev(); }
+  if(id==='autrev'){ refreshSelects(); renderAR(); }
+  if(id==='gestion'){ refreshSelects(); loadGestion(); calcGestion(); }
+}
+
+// Patch S initialization to include new keys
+const _origLoadS=loadS;
+function loadS(){
+  _origLoadS();
+  if(!S.commData) S.commData={};
+  if(!S.arData) S.arData={};
+  if(!S.gestData) S.gestData={};
+}
+
+// add cm-inp CSS on the fly
+const cmStyle=document.createElement('style');
+cmStyle.textContent='.cm-inp{width:100%;padding:4px 5px;border:1px solid #ddd;border-radius:5px;font-size:11.5px;text-align:right;font-family:"DM Sans",sans-serif;background:#fffef8}.cm-inp:focus{outline:none;border-color:var(--earth-m)}';
+document.head.appendChild(cmStyle);
+
+// ═══════════════════════════════════════════════════════
+//  CAPITALISATION MODULE
+// ═══════════════════════════════════════════════════════
+let capGroup = 'dept';
+let capYear  = 1;
+
+function setCapGroup(el){
+  el.closest('.cap-seg').querySelectorAll('.cap-seg-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  capGroup = el.dataset.g;
+  buildCapita();
+}
+function setCapYear(el){
+  el.closest('.cap-seg').querySelectorAll('.cap-seg-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  capYear = +el.dataset.y;
+  document.querySelectorAll('#cap-yr-lbl').forEach(x=>x.textContent=capYear);
+  buildCapita();
+}
+
+// ─── Compute per-EAF metrics ───────────────────────────
+
+function capVegCout(eId, yr){
+  const opRows = getCEVegRows().filter(r=>r.type==='op');
+  let t=0;
+  CULTURES.forEach(c=>{
+    const vd = S.vegData[getVKey(eId,c.id,yr)]||{};
+    t += opRows.reduce((s,r)=>{ const d=vd[r.id]||{}; return s+(d.qty||0)*(d.pu||0); },0);
+  });
+  return t;
+}
+function capElevCout(eId, yr){
+  const opRows = getCEElevRows();
+  let t=0;
+  ELEVAGES.forEach(e=>{
+    const ed = S.elevData[getEKey(eId,e.id,yr)]||{};
+    t += opRows.reduce((s,r)=>{ const d=ed[r.id]||{}; return s+(d.qty||0)*(d.pu||0); },0);
+  });
+  return t;
+}
+function capVegRevenu(eId, yr){
+  let t=0;
+  CULTURES.forEach(c=>{
+    const cd = (S.commData&&S.commData[getCommVKey(eId,c.id,yr)])||{};
+    t += (cd.qty||0)*(cd.pu||0);
+  });
+  return t;
+}
+function capElevRevenu(eId, yr){
+  let t=0;
+  ELEVAGES.forEach(e=>{
+    const cd = (S.commData&&S.commData[getCommEKey(eId,e.id,yr)])||{};
+    t += (cd.qty||0)*(cd.pu||0);
+  });
+  return t;
+}
+function capBTF(e, yr){
+  const bnv = capVegRevenu(e.id,yr) - capVegCout(e.id,yr);
+  const bna = capElevRevenu(e.id,yr) - capElevCout(e.id,yr);
+  const ar  = getARTotal(e.id,yr);
+  const d   = (S.gestData&&S.gestData[getGestKey(e.id)])||{};
+  const g2  = (d[`cop-g${yr}`]||0)+(d[`bcw-g${yr}`]||0)+(d[`silc-g${yr}`]||0);
+  const p3  = (d[`cop-p${yr}`]||0)+(d[`bcw-p${yr}`]||0)+(d[`silc-p${yr}`]||0);
+  const ri  = d[`reinv${yr}`]||0;
+  return bnv + bna + g2 - p3 - ri + ar;
+}
+function capRPPJ(e, yr){
+  const btf = capBTF(e,yr);
+  const men = (e.menage&&e.menage[yr])||e.nbPersonnes||0;
+  return men>0 ? btf/men/365 : 0;
+}
+function capNbCultures(e, yr){
+  const opRows = getCEVegRows().filter(r=>r.type==='op');
+  return CULTURES.filter(c=>{
+    const vd = S.vegData[getVKey(e.id,c.id,yr)]||{};
+    return opRows.some(r=>(vd[r.id]||{}).qty>0);
+  }).length;
+}
+function capNbElevages(e, yr){
+  const opRows = getCEElevRows();
+  return ELEVAGES.filter(el=>{
+    const ed = S.elevData[getEKey(e.id,el.id,yr)]||{};
+    return opRows.some(r=>(ed[r.id]||{}).qty>0);
+  }).length;
+}
+function capHasFumOrganique(e, yr){
+  const ids = ['fum_compost','fum_liquide','fum_fumier','fumure'];
+  return CULTURES.some(c=>{
+    const vd = S.vegData[getVKey(e.id,c.id,yr)]||{};
+    return ids.some(id=>(vd[id]||{}).qty>0);
+  });
+}
+function capHasPestNat(e, yr){
+  return CULTURES.some(c=>{
+    const vd = S.vegData[getVKey(e.id,c.id,yr)]||{};
+    return Object.keys(vd).some(k=>k.includes('pest_nat')&&(vd[k]||{}).qty>0);
+  });
+}
+function capHasPestSynth(e, yr){
+  return CULTURES.some(c=>{
+    const vd = S.vegData[getVKey(e.id,c.id,yr)]||{};
+    return Object.keys(vd).some(k=>k.includes('pest_synth')&&(vd[k]||{}).qty>0);
+  });
+}
+function capNbARSources(e, yr){
+  const saved = S.arData&&S.arData[getARKey(e.id)];
+  if(!saved) return 0;
+  return saved.rows.filter(r=>(r[`an${yr}`]||0)>0).length;
+}
+function capInCoop(e, yr){
+  const d=(S.gestData&&S.gestData[getGestKey(e.id)])||{};
+  return (d[`cop-g${yr}`]||0)+(d[`cop-p${yr}`]||0)>0;
+}
+function capInBCW(e, yr){
+  const d=(S.gestData&&S.gestData[getGestKey(e.id)])||{};
+  return (d[`bcw-g${yr}`]||0)+(d[`bcw-p${yr}`]||0)>0;
+}
+function capInSILC(e, yr){
+  const d=(S.gestData&&S.gestData[getGestKey(e.id)])||{};
+  return (d[`silc-g${yr}`]||0)+(d[`silc-p${yr}`]||0)>0;
+}
+function capAutoConso(eId, yr){
+  let prod=0, conso=0;
+  CULTURES.forEach(c=>{
+    const cd=(S.commData&&S.commData[getCommVKey(eId,c.id,yr)])||{};
+    prod  += (cd.qty||0)*(cd.pu||0);
+    conso += (cd.conso||0)*(cd.pu||0);
+  });
+  return prod>0 ? conso/prod*100 : 0;
+}
+function capSurface(e, yr){
+  let t=0;
+  CULTURES.forEach(c=>{
+    const vd=S.vegData[getVKey(e.id,c.id,yr)]||{};
+    t += (vd['terrain']||{}).qty||0;
+  });
+  return t;
+}
+
+// ─── Aggregate metrics for a group of EAFs ─────────────
+function capAggregate(eafs, yr){
+  const n = eafs.length;
+  if(!n) return null;
+  const seuil = S.seuil||500;
+  let totBTF=0, totVegRev=0, totElevRev=0, totAR=0, totVegCout=0, totElevCout=0;
+  let totConso=0, totSurf=0;
+  let nbFumOrg=0, nbPestNat=0, nbPestSynth=0;
+  let nbCoop=0, nbBCW=0, nbSILC=0;
+  let nbCultTot=0, nbElevTot=0, nbARTot=0;
+  let nbDurable=0;
+  const btfArr=[];
+
+  eafs.forEach(e=>{
+    const btf=capBTF(e,yr);        totBTF+=btf; btfArr.push(btf);
+    totVegRev  += capVegRevenu(e.id,yr);
+    totElevRev += capElevRevenu(e.id,yr);
+    totAR      += getARTotal(e.id,yr);
+    totVegCout += capVegCout(e.id,yr);
+    totElevCout+= capElevCout(e.id,yr);
+    totConso   += getCommConsoTotal(e.id,yr);
+    totSurf    += capSurface(e,yr);
+    if(capHasFumOrganique(e,yr)) nbFumOrg++;
+    if(capHasPestNat(e,yr))      nbPestNat++;
+    if(capHasPestSynth(e,yr))    nbPestSynth++;
+    if(capInCoop(e,yr))  nbCoop++;
+    if(capInBCW(e,yr))   nbBCW++;
+    if(capInSILC(e,yr))  nbSILC++;
+    nbCultTot += capNbCultures(e,yr);
+    nbElevTot += capNbElevages(e,yr);
+    nbARTot   += capNbARSources(e,yr);
+    if(capRPPJ(e,yr)>=seuil) nbDurable++;
+  });
+  return {
+    n, totBTF, mBTF:totBTF/n, btfArr,
+    totVegRev, totElevRev, totAR, totVegCout, totElevCout, totConso,
+    totRev:totVegRev+totElevRev+totAR, totSurf, mSurf:totSurf/n,
+    nbFumOrg,  pFumOrg: nbFumOrg/n*100,
+    nbPestNat, pPestNat:nbPestNat/n*100,
+    nbPestSynth,pPestSynth:nbPestSynth/n*100,
+    nbCoop, pCoop:nbCoop/n*100,
+    nbBCW,  pBCW: nbBCW/n*100,
+    nbSILC, pSILC:nbSILC/n*100,
+    mCult:nbCultTot/n, mElev:nbElevTot/n, mAR:nbARTot/n,
+    nbDurable, pDurable:nbDurable/n*100,
+    mConso:totConso/n,
+  };
+}
+
+// ─── Group EAFs by field ────────────────────────────────
+function capGroupEAFs(){
+  const field = capGroup==='dept'?'dept' : capGroup==='commune'?'commune' : 'village';
+  const groups={};
+  S.eafs.forEach(e=>{
+    const key=(e[field]||'Non précisé').trim()||'Non précisé';
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(e);
+  });
+  return groups;
+}
+
+// ─── BAR HELPER ────────────────────────────────────────
+function capBar(lbl, pct, n, tot, color, width=120){
+  return `<div class="cap-bar-row">
+    <div class="cap-bar-lbl" style="width:${width}px" title="${lbl}">${lbl}</div>
+    <div class="cap-bar-track">
+      <div class="cap-bar-fill" style="width:${Math.max(2,pct).toFixed(1)}%;background:${color}">
+        <span>${pct.toFixed(0)}%</span>
+      </div>
+    </div>
+    <div class="cap-bar-count">${n}/${tot}</div>
+  </div>`;
+}
+function capBarVal(lbl, val, maxVal, valFmt, color, width=120){
+  const pct = maxVal>0 ? val/maxVal*100 : 0;
+  return `<div class="cap-bar-row">
+    <div class="cap-bar-lbl" style="width:${width}px" title="${lbl}">${lbl}</div>
+    <div class="cap-bar-track">
+      <div class="cap-bar-fill" style="width:${Math.max(2,pct).toFixed(1)}%;background:${color}">
+        <span>${valFmt}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function capDistItem(val, lbl, color='var(--earth)'){
+  return `<div class="dist-item"><div class="dist-val" style="color:${color}">${val}</div><div class="dist-lbl">${lbl}</div></div>`;
+}
+function capRing(pct, lbl, sub, color){
+  const r=22, circ=2*Math.PI*r, dash=(Math.min(100,pct)/100)*circ;
+  return `<div class="ring-box">
+    <div class="ring-wrap">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="${r}" fill="none" stroke="#e8ede5" stroke-width="5.5"/>
+        <circle cx="28" cy="28" r="${r}" fill="none" stroke="${color}" stroke-width="5.5"
+          stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-linecap="round"/>
+      </svg>
+      <div class="ring-inner" style="color:${color}">${pct.toFixed(0)}%</div>
+    </div>
+    <div class="ring-lbl">${lbl}</div>
+    <div class="ring-sub">${sub}</div>
+  </div>`;
+}
+function durBadge(pct){
+  if(pct>=75) return `<span class="badge-dur ok">✅ ${pct.toFixed(0)}%</span>`;
+  if(pct>=40) return `<span class="badge-dur mid">⚡ ${pct.toFixed(0)}%</span>`;
+  return `<span class="badge-dur ko">⚠️ ${pct.toFixed(0)}%</span>`;
+}
+
+// ─── MAIN BUILD ────────────────────────────────────────
+function buildCapita(){
+  if(!S.eafs||!S.eafs.length){
+    const empty = '<div class="cap-empty">Aucune EAF enregistrée.<br>Renseignez les informations EAF dans les onglets précédents pour générer la capitalisation.</div>';
+    ['cap-kpi-band','cap-agro-kpi','cap-agro-bars','cap-agro-group-bars','cap-cultures-bars',
+     'cap-alim-kpi','cap-alim-dist-bars','cap-alim-group-bars',
+     'cap-div-kpi','cap-div-sources','cap-div-nbsources','cap-elev-bars',
+     'cap-coop-rings','cap-coop-group-bars','cap-coop-impact',
+     'cap-seuil-evol','cap-seuil-group-bars','cap-rev-group-bars',
+     'cap-thead','cap-tbody','cap-tfoot'].forEach(id=>{
+       const el=document.getElementById(id); if(el) el.innerHTML=id==='cap-kpi-band'?empty:'';
+    });
+    return;
+  }
+
+  const groupsMap = capGroupEAFs();
+  const groups    = Object.entries(groupsMap)
+                      .map(([name,eafs])=>({name,eafs,m:capAggregate(eafs,capYear)}))
+                      .filter(g=>g.m);
+  const allEAFs   = S.eafs;
+  const gAll      = capAggregate(allEAFs, capYear);
+  const yr        = capYear;
+  const seuil     = S.seuil||500;
+  const groupLbl  = capGroup==='dept'?'Département':capGroup==='commune'?'Commune':'Village';
+  document.getElementById('cap-main-title').textContent=`📊 Synthèse par ${groupLbl} – An ${yr}`;
+
+  buildCapKPIs(gAll, allEAFs.length, seuil);
+  buildCapMainTable(groups, gAll, groupLbl, yr);
+  buildCapAgro(groups, gAll, allEAFs, yr);
+  buildCapAlim(groups, gAll, allEAFs, yr, seuil);
+  buildCapDiv(groups, gAll, allEAFs, yr);
+  buildCapCoop(groups, gAll, allEAFs, yr);
+  buildCapSeuil(groups, gAll, allEAFs, yr, seuil);
+  loadCapNotes();
+}
+
+// ── KPIs globaux ──
+function buildCapKPIs(g, n, seuil){
+  const totOrg = g.nbCoop+g.nbSILC+g.nbBCW;
+  document.getElementById('cap-kpi-band').innerHTML =
+    `<div class="cap-kpi">
+       <div class="cap-kpi-val">${n}</div>
+       <div class="cap-kpi-lbl">EAF accompagnées</div>
+       <div class="cap-kpi-sub">An ${capYear}</div>
+     </div>
+     <div class="cap-kpi kpi-gold">
+       <div class="cap-kpi-val">${fmtK(g.mBTF)}</div>
+       <div class="cap-kpi-lbl">Revenu familial moyen (FCFA)</div>
+       <div class="cap-kpi-sub">An ${capYear}</div>
+     </div>
+     <div class="cap-kpi kpi-teal">
+       <div class="cap-kpi-val">${g.pDurable.toFixed(0)}%</div>
+       <div class="cap-kpi-lbl">EAF au-dessus du seuil ESLA</div>
+       <div class="cap-kpi-sub">≥ ${seuil} FCFA/pers/jour</div>
+     </div>
+     <div class="cap-kpi">
+       <div class="cap-kpi-val">${g.mCult.toFixed(1)}</div>
+       <div class="cap-kpi-lbl">Cultures moy./EAF</div>
+       <div class="cap-kpi-sub">Diversification végétale</div>
+     </div>
+     <div class="cap-kpi kpi-terra">
+       <div class="cap-kpi-val">${g.pFumOrg.toFixed(0)}%</div>
+       <div class="cap-kpi-lbl">EAF pratiquant la fumure organique</div>
+       <div class="cap-kpi-sub">Agro-écologie</div>
+     </div>
+     <div class="cap-kpi kpi-purple">
+       <div class="cap-kpi-val">${totOrg}</div>
+       <div class="cap-kpi-lbl">EAF en Coop./AVEC/BCW</div>
+       <div class="cap-kpi-sub">Organisation collective</div>
+     </div>`;
+}
+
+// ── Tableau principal ──
+function buildCapMainTable(groups, gAll, groupLbl, yr){
+  document.getElementById('cap-thead').innerHTML=`
+    <tr>
+      <th rowspan="2" style="min-width:80px">${groupLbl}</th>
+      <th rowspan="2" style="width:36px">EAF</th>
+      <th colspan="3" style="text-align:center">Revenus An ${yr} (FCFA)</th>
+      <th colspan="3" style="text-align:center">Agro-écologie</th>
+      <th colspan="3" style="text-align:center">Organisation</th>
+      <th rowspan="2" style="text-align:center">Durabilité</th>
+    </tr>
+    <tr class="th-sub">
+      <th>Rev. familial moy.</th><th>Total végétal</th><th>Autres rev. total</th>
+      <th>Fumure org.</th><th>Moy. cultures</th><th>Moy. élevages</th>
+      <th>Coop.</th><th>AVEC/SILC</th><th>BCW</th>
+    </tr>`;
+
+  let rows='';
+  let tN=0,tBTF=0,tVeg=0,tAR=0,tFum=0,tCult=0,tElev=0,tCoop=0,tSILC=0,tBCW=0,tDur=0;
+  groups.sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,eafs,m})=>{
+    tN+=m.n; tBTF+=m.totBTF; tVeg+=m.totVegRev; tAR+=m.totAR;
+    tFum+=m.nbFumOrg; tCult+=m.mCult*m.n; tElev+=m.mElev*m.n;
+    tCoop+=m.nbCoop; tSILC+=m.nbSILC; tBCW+=m.nbBCW; tDur+=m.nbDurable;
+    rows+=`<tr>
+      <td class="td-group">${name}</td>
+      <td class="td-n">${m.n}</td>
+      <td class="td-num">${fmtK(m.mBTF)}</td>
+      <td class="td-num">${fmtK(m.totVegRev)}</td>
+      <td class="td-num">${fmtK(m.totAR)}</td>
+      <td class="td-pct">${m.nbFumOrg}<small style="color:var(--text-s)"> (${m.pFumOrg.toFixed(0)}%)</small></td>
+      <td class="td-pct">${m.mCult.toFixed(1)}</td>
+      <td class="td-pct">${m.mElev.toFixed(1)}</td>
+      <td class="td-pct">${m.nbCoop}<small style="color:var(--text-s)"> (${m.pCoop.toFixed(0)}%)</small></td>
+      <td class="td-pct">${m.nbSILC}<small style="color:var(--text-s)"> (${m.pSILC.toFixed(0)}%)</small></td>
+      <td class="td-pct">${m.nbBCW}<small style="color:var(--text-s)"> (${m.pBCW.toFixed(0)}%)</small></td>
+      <td style="text-align:center">${durBadge(m.pDurable)}</td>
+    </tr>`;
+  });
+  document.getElementById('cap-tbody').innerHTML=rows||`<tr><td colspan="12" class="cap-empty" style="text-align:center">Saisissez le Département/Commune des EAF pour voir les groupes.</td></tr>`;
+
+  if(tN>0){
+    const pDurTot=tN?tDur/tN*100:0;
+    document.getElementById('cap-tfoot').innerHTML=`<tr>
+      <td>TOTAL / MOY.</td>
+      <td class="td-n">${tN}</td>
+      <td class="td-num">${fmtK(tN?tBTF/tN:0)}</td>
+      <td class="td-num">${fmtK(tVeg)}</td>
+      <td class="td-num">${fmtK(tAR)}</td>
+      <td class="td-pct">${tFum} (${tN?(tFum/tN*100).toFixed(0):0}%)</td>
+      <td class="td-pct">${tN?(tCult/tN).toFixed(1):0}</td>
+      <td class="td-pct">${tN?(tElev/tN).toFixed(1):0}</td>
+      <td class="td-pct">${tCoop} (${tN?(tCoop/tN*100).toFixed(0):0}%)</td>
+      <td class="td-pct">${tSILC} (${tN?(tSILC/tN*100).toFixed(0):0}%)</td>
+      <td class="td-pct">${tBCW} (${tN?(tBCW/tN*100).toFixed(0):0}%)</td>
+      <td style="text-align:center">${durBadge(pDurTot)}</td>
+    </tr>`;
+  }
+}
+
+// ── 1. AGRO-ÉCOLOGIE ──
+function buildCapAgro(groups, gAll, allEAFs, yr){
+  const n=allEAFs.length||1;
+  // KPIs distrib
+  const nbDiv3=allEAFs.filter(e=>capNbCultures(e,yr)>=3).length;
+  const nbElev=allEAFs.filter(e=>capNbElevages(e,yr)>0).length;
+  document.getElementById('cap-agro-kpi').innerHTML=
+    capDistItem(gAll.mCult.toFixed(1), 'Cultures moy./EAF','var(--earth)')+
+    capDistItem(gAll.mElev.toFixed(1), 'Élevages moy./EAF','#8b4a00')+
+    capDistItem(gAll.mSurf.toFixed(2)+' ha', 'Surface moy./EAF','#3a7fa0')+
+    capDistItem(gAll.pFumOrg.toFixed(0)+'%', 'Fumure organique','var(--terra)');
+
+  // Barres pratiques
+  const pratiques=[
+    {lbl:'Fumure organique', nb:gAll.nbFumOrg,   pct:gAll.pFumOrg,   color:'#2d5a20'},
+    {lbl:'Pesticide naturel',nb:gAll.nbPestNat,  pct:gAll.pPestNat,  color:'#4e8c38'},
+    {lbl:'Sans pesticide de synthèse',nb:n-gAll.nbPestSynth,pct:100-gAll.pPestSynth,color:'#7ab648'},
+    {lbl:'≥3 cultures (polyculture)',nb:nbDiv3,pct:n?nbDiv3/n*100:0,color:'#b8d97a'},
+    {lbl:'Élevage pratiqué',nb:nbElev,pct:n?nbElev/n*100:0,color:'#c9a227'},
+  ];
+  document.getElementById('cap-agro-bars').innerHTML=pratiques.map(p=>capBar(p.lbl,p.pct,p.nb,n,p.color,145)).join('');
+
+  // Par groupe – fumure organique
+  const sortedByFum=[...groups].sort((a,b)=>(b.m?.pFumOrg||0)-(a.m?.pFumOrg||0));
+  document.getElementById('cap-agro-group-bars').innerHTML=
+    sortedByFum.map(({name,m})=>capBar(name,m.pFumOrg,m.nbFumOrg,m.n,'#2d5a20')).join('')||
+    '<div class="cap-empty">Renseignez le Département / Commune des EAF.</div>';
+
+  // Cultures pratiquées
+  const cultStats=CULTURES.map(c=>{
+    const cnt=allEAFs.filter(e=>capNbCultures_one(e,c.id,yr)).length;
+    return {c,cnt,pct:n?cnt/n*100:0};
+  }).sort((a,b)=>b.cnt-a.cnt).filter(x=>x.cnt>0);
+  const cultColors=['#2d5a20','#3d7a30','#4e8c38','#609a48','#7ab648','#96d05a','#b8e878','#d8f4a0','#c8d87a','#a8b860','#8c9a50','#6a7840'];
+  document.getElementById('cap-cultures-bars').innerHTML=
+    cultStats.map((x,i)=>capBar(`${x.c.emoji} ${x.c.label}`,x.pct,x.cnt,n,cultColors[i%cultColors.length])).join('')||
+    '<div class="cap-empty">Aucune donnée de culture disponible.</div>';
+}
+function capNbCultures_one(e, cultId, yr){
+  const opRows=getCEVegRows().filter(r=>r.type==='op');
+  const vd=S.vegData[getVKey(e.id,cultId,yr)]||{};
+  return opRows.some(r=>(vd[r.id]||{}).qty>0);
+}
+
+// ── 2. SÉCURITÉ ALIMENTAIRE ──
+function buildCapAlim(groups, gAll, allEAFs, yr, seuil){
+  const n=allEAFs.length||1;
+  // Autoconsommation globale
+  let totProd=0, totConso=0;
+  allEAFs.forEach(e=>{
+    CULTURES.forEach(c=>{
+      const cd=(S.commData&&S.commData[getCommVKey(e.id,c.id,yr)])||{};
+      totProd  +=(cd.qty||0)*(cd.pu||0);
+      totConso +=(cd.conso||0)*(cd.pu||0);
+    });
+  });
+  const pAuto=totProd>0?totConso/totProd*100:0;
+
+  // Distribution RPPJ
+  const tranches=[
+    {lbl:'< 200 FCFA/j (très précaire)',min:0,max:200,color:'#c62828'},
+    {lbl:'200–500 FCFA/j (précaire)',min:200,max:500,color:'#e65100'},
+    {lbl:'500–1000 FCFA/j (au seuil)',min:500,max:1000,color:'#f9a825'},
+    {lbl:'> 1000 FCFA/j (sécurisé)',min:1000,max:Infinity,color:'#2e7d32'},
+  ];
+  const trancheCounts=tranches.map(t=>({...t,cnt:allEAFs.filter(e=>{const r=capRPPJ(e,yr);return r>=t.min&&r<t.max;}).length}));
+  const rppjMoy=allEAFs.length?allEAFs.reduce((s,e)=>s+capRPPJ(e,yr),0)/allEAFs.length:0;
+
+  document.getElementById('cap-alim-kpi').innerHTML=
+    capDistItem(pAuto.toFixed(0)+'%','Valeur autoconsommée / produite','#8b4a00')+
+    capDistItem(fmtK(gAll.mConso),'Consommation moy./EAF (FCFA)','#3a7fa0')+
+    capDistItem(fmt(rppjMoy),'Revenu moy./pers/jour (FCFA)','var(--gold)')+
+    capDistItem(gAll.pDurable.toFixed(0)+'%','EAF ≥ '+seuil+' FCFA/j','var(--earth)');
+
+  document.getElementById('cap-alim-dist-bars').innerHTML=
+    trancheCounts.map(t=>capBar(t.lbl,n?t.cnt/n*100:0,t.cnt,n,t.color,160)).join('');
+
+  // Autoconso par groupe
+  const groupAutoSort=[...groups].map(({name,m,eafs})=>{
+    let gP=0,gC=0;
+    eafs.forEach(e=>{
+      CULTURES.forEach(c=>{
+        const cd=(S.commData&&S.commData[getCommVKey(e.id,c.id,yr)])||{};
+        gP+=(cd.qty||0)*(cd.pu||0); gC+=(cd.conso||0)*(cd.pu||0);
+      });
+    });
+    return {name,pct:gP>0?gC/gP*100:0,n:m.n};
+  }).sort((a,b)=>b.pct-a.pct);
+  document.getElementById('cap-alim-group-bars').innerHTML=
+    groupAutoSort.map(g=>`<div class="cap-bar-row">
+      <div class="cap-bar-lbl" title="${g.name}">${g.name}</div>
+      <div class="cap-bar-track">
+        <div class="cap-bar-fill" style="width:${Math.max(2,g.pct).toFixed(1)}%;background:#8b4a00">
+          <span>${g.pct.toFixed(0)}%</span>
+        </div>
+      </div>
+      <div class="cap-bar-count">${g.n} EAF</div>
+    </div>`).join('')||'<div class="cap-empty">Renseignez Département/Commune des EAF.</div>';
+}
+
+// ── 3. DIVERSIFICATION DES REVENUS ──
+function buildCapDiv(groups, gAll, allEAFs, yr){
+  const n=allEAFs.length||1;
+  const totRev=gAll.totRev||1;
+  const pVeg =gAll.totVegRev/totRev*100;
+  const pElev=gAll.totElevRev/totRev*100;
+  const pAR  =gAll.totAR/totRev*100;
+
+  document.getElementById('cap-div-kpi').innerHTML=
+    capDistItem(fmtK(gAll.totVegRev),'Revenu végétal total','var(--earth)')+
+    capDistItem(fmtK(gAll.totElevRev),'Revenu élevage total','#8b4a00')+
+    capDistItem(fmtK(gAll.totAR),'Autres revenus total','#3a1a5c')+
+    capDistItem(gAll.mAR.toFixed(1),'Sources hors prod. moy./EAF','#c9a227');
+
+  // Structure revenus
+  const sources=[
+    {lbl:'🌿 Production végétale',val:gAll.totVegRev,pct:pVeg,color:'#2d5a20'},
+    {lbl:'🐄 Production animale', val:gAll.totElevRev,pct:pElev,color:'#8b4a00'},
+    {lbl:'💰 Autres revenus',    val:gAll.totAR,pct:pAR,color:'#3a1a5c'},
+  ];
+  document.getElementById('cap-div-sources').innerHTML=sources.map(s=>
+    `<div class="cap-bar-row">
+      <div class="cap-bar-lbl" style="width:150px">${s.lbl}</div>
+      <div class="cap-bar-track">
+        <div class="cap-bar-fill" style="width:${Math.max(2,s.pct).toFixed(1)}%;background:${s.color}">
+          <span>${s.pct.toFixed(0)}%</span>
+        </div>
+      </div>
+      <div class="cap-bar-count" style="width:65px">${fmtK(s.val)}</div>
+    </div>`).join('');
+
+  // Nombre sources hors prod
+  const nbCats=[
+    {lbl:'0 source',cnt:0,color:'#ccc'},
+    {lbl:'1 source',cnt:0,color:'#e8be45'},
+    {lbl:'2 sources',cnt:0,color:'#c9a227'},
+    {lbl:'≥ 3 sources',cnt:0,color:'#2d5a20'},
+  ];
+  allEAFs.forEach(e=>{
+    const nb=capNbARSources(e,yr);
+    if(nb===0) nbCats[0].cnt++;
+    else if(nb===1) nbCats[1].cnt++;
+    else if(nb===2) nbCats[2].cnt++;
+    else nbCats[3].cnt++;
+  });
+  document.getElementById('cap-div-nbsources').innerHTML=nbCats.map(c=>capBar(c.lbl,n?c.cnt/n*100:0,c.cnt,n,c.color)).join('');
+
+  // Élevages pratiqués
+  const elevStats=ELEVAGES.map(e=>{
+    const opRows=getCEElevRows();
+    const cnt=allEAFs.filter(ef=>{const ed=S.elevData[getEKey(ef.id,e.id,yr)]||{};return opRows.some(r=>(ed[r.id]||{}).qty>0);}).length;
+    return {e,cnt,pct:n?cnt/n*100:0};
+  }).sort((a,b)=>b.cnt-a.cnt).filter(x=>x.cnt>0);
+  const elevColors=['#8b4a00','#a65c00','#bf7010','#c98020','#d49030','#daa040'];
+  document.getElementById('cap-elev-bars').innerHTML=
+    elevStats.map((x,i)=>capBar(`${x.e.emoji} ${x.e.label}`,x.pct,x.cnt,n,elevColors[i%6])).join('')||
+    '<div class="cap-empty">Aucune donnée d\'élevage disponible.</div>';
+}
+
+// ── 4. COOPÉRATIVES & AVEC ──
+function buildCapCoop(groups, gAll, allEAFs, yr){
+  const n=allEAFs.length||1;
+  // Rings
+  document.getElementById('cap-coop-rings').innerHTML=
+    capRing(gAll.pCoop, 'Coopérative', `${gAll.nbCoop}/${n} EAF`, '#3a7fa0')+
+    capRing(gAll.pSILC, 'AVEC / SILC',  `${gAll.nbSILC}/${n} EAF`, '#7a3cbf')+
+    capRing(gAll.pBCW,  'BCW',          `${gAll.nbBCW}/${n} EAF`,  '#c9a227')+
+    capRing(gAll.nbCoop+gAll.nbSILC+gAll.nbBCW>0?Math.min(100,(gAll.nbCoop+gAll.nbSILC+gAll.nbBCW)/n*100):0,
+      'Toutes org.', `${Math.min(n,gAll.nbCoop+gAll.nbSILC+gAll.nbBCW)}/${n}`, '#2d5a20');
+
+  // Par groupe – barre empilée COOP / SILC / BCW
+  const groupsSorted=[...groups].sort((a,b)=>(b.m.pCoop+b.m.pSILC+b.m.pBCW)-(a.m.pCoop+a.m.pSILC+a.m.pBCW));
+  let barsHtml='';
+  groupsSorted.forEach(({name,m})=>{
+    const totPct=Math.min(100,m.pCoop+m.pSILC+m.pBCW);
+    barsHtml+=`<div class="cap-bar-row">
+      <div class="cap-bar-lbl" title="${name}">${name}</div>
+      <div class="cap-bar-track">
+        <div style="position:absolute;left:0;top:0;height:100%;width:${m.pCoop.toFixed(1)}%;background:#3a7fa0;opacity:.9;transition:width .4s"></div>
+        <div style="position:absolute;left:${m.pCoop.toFixed(1)}%;top:0;height:100%;width:${m.pSILC.toFixed(1)}%;background:#7a3cbf;opacity:.9;transition:width .4s"></div>
+        <div style="position:absolute;left:${(m.pCoop+m.pSILC).toFixed(1)}%;top:0;height:100%;width:${m.pBCW.toFixed(1)}%;background:#c9a227;opacity:.9;transition:width .4s"></div>
+        <span style="position:relative;z-index:2;font-size:10px;font-weight:700;color:#fff;padding-left:6px;line-height:22px">${totPct.toFixed(0)}%</span>
+      </div>
+      <div style="font-size:9.5px;color:var(--text-s);width:90px;flex-shrink:0;text-align:right">🔵${m.nbCoop} 🟣${m.nbSILC} 🟡${m.nbBCW}</div>
+    </div>`;
+  });
+  document.getElementById('cap-coop-group-bars').innerHTML=
+    barsHtml||'<div class="cap-empty">Renseignez Département/Commune des EAF.</div>';
+  document.getElementById('cap-coop-group-bars').innerHTML+=
+    '<div style="margin-top:7px;font-size:10px;color:var(--text-s)">🔵 Coopérative &nbsp; 🟣 AVEC/SILC &nbsp; 🟡 BCW</div>';
+
+  // Impact : comparer revenu moyen des membres vs non-membres
+  const membr=allEAFs.filter(e=>capInCoop(e,yr)||capInSILC(e,yr)||capInBCW(e,yr));
+  const nonMembr=allEAFs.filter(e=>!capInCoop(e,yr)&&!capInSILC(e,yr)&&!capInBCW(e,yr));
+  const mMembr=membr.length?membr.reduce((s,e)=>s+capBTF(e,yr),0)/membr.length:0;
+  const mNonMembr=nonMembr.length?nonMembr.reduce((s,e)=>s+capBTF(e,yr),0)/nonMembr.length:0;
+  const maxImpact=Math.max(mMembr,mNonMembr,1);
+  document.getElementById('cap-coop-impact').innerHTML=`
+    <div style="font-size:11px;color:var(--text-s);margin-bottom:9px">Revenu familial moyen selon l'appartenance aux organisations</div>
+    ${capBarVal('Membres ('+membr.length+' EAF)',mMembr,maxImpact,fmtK(mMembr)+' FCFA','#2d5a20',165)}
+    ${capBarVal('Non membres ('+nonMembr.length+' EAF)',mNonMembr,maxImpact,fmtK(mNonMembr)+' FCFA','#888',165)}
+    <div style="font-size:10.5px;color:var(--text-s);margin-top:7px;font-style:italic">
+      ${mMembr>mNonMembr&&nonMembr.length>0?
+        `📈 Les membres des organisations ont un revenu <b style="color:var(--green)">+${((mMembr/Math.max(mNonMembr,1)-1)*100).toFixed(0)}%</b> supérieur aux non-membres.`:
+        membr.length===0?`Aucune EAF n'est encore membre d'une organisation.`:
+        `Données insuffisantes pour calculer l'impact différentiel.`}
+    </div>`;
+}
+
+// ── 5. DURABILITÉ ESLA ──
+function buildCapSeuil(groups, gAll, allEAFs, yr, seuil){
+  // Évolution An 0 → An 3
+  const evolItems=Array.from({length:4},(_,y)=>{
+    const gm=capAggregate(allEAFs,y);
+    return capDistItem(
+      gm.pDurable.toFixed(0)+'%',
+      `EAF durables An ${y}${y===0?' (base)':''}`,
+      gm.pDurable>=50?'var(--green)':'var(--terra)'
+    );
+  });
+  document.getElementById('cap-seuil-evol').innerHTML=evolItems.join('');
+
+  // Par groupe – % durable
+  const groupsDur=[...groups].sort((a,b)=>(b.m?.pDurable||0)-(a.m?.pDurable||0));
+  document.getElementById('cap-seuil-group-bars').innerHTML=
+    groupsDur.map(({name,m})=>{
+      const color=m.pDurable>=75?'#2e7d32':m.pDurable>=40?'#e65100':'#c62828';
+      return `<div class="cap-bar-row">
+        <div class="cap-bar-lbl" title="${name}">${name}</div>
+        <div class="cap-bar-track">
+          <div class="cap-bar-fill" style="width:${Math.max(2,m.pDurable).toFixed(1)}%;background:${color}">
+            <span>${m.pDurable.toFixed(0)}%</span>
+          </div>
+        </div>
+        <div class="cap-bar-count">${m.nbDurable}/${m.n}</div>
+      </div>`;
+    }).join('')||'<div class="cap-empty">Renseignez Département/Commune des EAF.</div>';
+
+  // Revenu moyen par groupe
+  const groupsRev=[...groups].sort((a,b)=>(b.m?.mBTF||0)-(a.m?.mBTF||0));
+  const maxBTF=Math.max(...groupsRev.map(g=>g.m?.mBTF||0),1);
+  document.getElementById('cap-rev-group-bars').innerHTML=
+    groupsRev.map(({name,m})=>capBarVal(name,m.mBTF,maxBTF,fmtK(m.mBTF)+' FCFA','var(--gold)')).join('');
+}
+
+// ── Export CSV Capitalisation ──
+function exportCapCSV(){
+  const groups=capGroupEAFs();
+  const yr=capYear;
+  const rows=[['Groupe','Nb EAF',
+    'Revenu familial moy (FCFA)','Total revenu végétal (FCFA)','Total autres revenus (FCFA)',
+    'Nb fumure org','% fumure org','Moy cultures/EAF','Moy élevages/EAF',
+    'Nb Coop','% Coop','Nb AVEC/SILC','% AVEC/SILC','Nb BCW','% BCW',
+    'Nb durables','% durables']];
+  Object.entries(groups).forEach(([name,eafs])=>{
+    const m=capAggregate(eafs,yr);
+    if(!m) return;
+    rows.push([name,m.n,
+      Math.round(m.mBTF),Math.round(m.totVegRev),Math.round(m.totAR),
+      m.nbFumOrg,m.pFumOrg.toFixed(1),m.mCult.toFixed(1),m.mElev.toFixed(1),
+      m.nbCoop,m.pCoop.toFixed(1),m.nbSILC,m.pSILC.toFixed(1),m.nbBCW,m.pBCW.toFixed(1),
+      m.nbDurable,m.pDurable.toFixed(1)]);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`capitalisation_${capGroup}_an${yr}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click(); toast('📥 CSV Capitalisation exporté');
+}
+
+// ── Notes ──
+function saveCapNotes(){
+  if(!S.capNotes) S.capNotes={};
+  ['lecons','reco','defis','priorites'].forEach(k=>{
+    const el=document.getElementById(`cap-${k}`); if(el) S.capNotes[k]=el.value||'';
+  });
+  saveS(); toast('✅ Notes de capitalisation sauvegardées');
+}
+function loadCapNotes(){
+  if(!S.capNotes) return;
+  ['lecons','reco','defis','priorites'].forEach(k=>{
+    const el=document.getElementById(`cap-${k}`); if(el) el.value=S.capNotes[k]||'';
+  });
+}
+
+// ── Patch go() for capita ──
+const _origGoCap = go;
+function go(id){
+  _origGoCap(id);
+  if(id==='capita'){ buildCapita(); }
+}
+
+
+function fmt(n){ return new Intl.NumberFormat('fr-FR').format(Math.round(n||0)); }
+function fmtK(n){ if(n>=1000000) return (n/1000000).toFixed(2)+'M'; if(n>=1000) return (n/1000).toFixed(0)+'K'; return fmt(n); }
+
+let toastTm;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTm); toastTm=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
